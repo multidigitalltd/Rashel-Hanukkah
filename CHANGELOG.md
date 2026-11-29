@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.0.1: 2026-11-29
+
+### Changed
+
+- The client's site runs the Astra theme. Add-ons of Elementor (any plugin with "elementor" in its folder name) and of Astra (`astra-…`, such as Astra Pro) are now kept out of the landing page by default, alongside Elementor itself and accessibility toolbars. The administrator's saved choice still wins.
+
 ## 3.0.0: 2026-11-29
 
 The project is now a plugin: the landing page is one page inside the client's existing WordPress site instead of a theme that takes the whole site.

@@ -306,14 +306,15 @@ function rsh_clean_utm( string $value ): string {
 
 /**
  * Is a plugin kept out of the landing page until the administrator decides
- * otherwise? The page builder, whose markup and styles the page does not use,
- * and accessibility toolbars, because the page brings its own.
+ * otherwise? The page builder and its add-ons, and the add-ons of the Astra
+ * theme, whose markup and styles the page does not use; and accessibility
+ * toolbars, because the page brings its own.
  *
  * @param string $slug Plugin folder name.
  * @return bool
  */
 function rsh_blocked_by_default( string $slug ): bool {
-	return 1 === preg_match( '/^elementor|accessib|a11y|nagish|userway|equalweb|acsb/i', $slug );
+	return 1 === preg_match( '/elementor|^astra-|accessib|a11y|nagish|userway|equalweb|acsb/i', $slug );
 }
 
 /**

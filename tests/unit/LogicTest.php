@@ -324,15 +324,16 @@ final class LogicTest extends TestCase {
 	}
 
 	/**
-	 * The page builder and accessibility toolbars stay out of the landing page
-	 * until the administrator decides otherwise; other plugins stay in.
+	 * The page builder, its add-ons, the Astra theme's add-ons and accessibility
+	 * toolbars stay out of the landing page until the administrator decides
+	 * otherwise; other plugins stay in.
 	 */
 	public function test_blocked_by_default(): void {
-		foreach ( array( 'elementor', 'elementor-pro', 'pojo-accessibility', 'wp-accessibility', 'userway-accessibility-widget', 'nagishli', 'a11y-toolbar' ) as $slug ) {
+		foreach ( array( 'elementor', 'elementor-pro', 'header-footer-elementor', 'essential-addons-for-elementor-lite', 'astra-addon', 'astra-sites', 'pojo-accessibility', 'wp-accessibility', 'userway-accessibility-widget', 'nagishli', 'a11y-toolbar' ) as $slug ) {
 			$this->assertTrue( rsh_blocked_by_default( $slug ), $slug );
 		}
 
-		foreach ( array( 'woocommerce', 'litespeed-cache', 'google-site-kit', 'essential-addons-for-elementor-lite', 'complianz-gdpr' ) as $slug ) {
+		foreach ( array( 'woocommerce', 'litespeed-cache', 'google-site-kit', 'complianz-gdpr', 'castra-forms' ) as $slug ) {
 			$this->assertFalse( rsh_blocked_by_default( $slug ), $slug );
 		}
 	}
