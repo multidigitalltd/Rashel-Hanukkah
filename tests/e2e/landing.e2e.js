@@ -431,6 +431,17 @@ function postLead(request, fields) {
 	check('the plugin sends its headers with its own page only', !(await inner.request.get(BASE + '/about/')).headers()['permissions-policy']);
 	await inner.close();
 
+	/* ---------------------------------------------------------------- */
+	console.log('\nDeadline band');
+	// Regression (3.3.1): once the band stacks, its line, countdown and button are centred.
+	const narrow = await browser.newContext({ viewport: { width: 375, height: 780 } });
+	await acknowledgePrivacy(narrow, version);
+	const band = await narrow.newPage();
+	await band.goto(LANDING, { waitUntil: 'load' });
+	const offsets = await band.evaluate(() => ['.rsh-urgency__line', '.rsh-urgency .rsh-cd', '.rsh-urgency .rsh-cta'].map((selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return Math.round(box.left + box.width / 2 - window.innerWidth / 2); }));
+	check('on a phone the line, the countdown and the button of the deadline band are centred', offsets.every((offset) => Math.abs(offset) <= 2) && await band.evaluate(() => getComputedStyle(document.querySelector('.rsh-urgency__line')).textAlign === 'center'), offsets.join(', '));
+	await narrow.close();
+
 	await finish(browser);
 })().catch((error) => {
 	console.error(error);

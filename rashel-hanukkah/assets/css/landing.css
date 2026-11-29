@@ -514,6 +514,9 @@ html:not(.rsh-js) .rsh-card__syl { display: none; }
    ============================================================ */
 @media (max-width: 959px) {
   .rsh-open__collage { min-height: min(86vh, 640px); }
+  /* Once the deadline line and the countdown stack, both sit in the middle. */
+  .rsh-urgency__in { flex-direction: column; justify-content: center; text-align: center; }
+  .rsh-urgency__side { align-items: center; }
 }
 
 @media (max-width: 720px) {

@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.3.1: 2026-11-29
+
+### Fixed
+
+- On phones and tablets the deadline band ("כל הקורסים במחיר של דמי חנוכה") is centred: the line, the countdown and the button were aligned to one side once they stacked.
+
 ## 3.3.0: 2026-11-29
 
 ### Added
