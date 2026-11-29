@@ -12,9 +12,10 @@
  * accessibility toolbar asked for reduced motion, and the toolbar's "stop
  * animations" removes it on the spot.
  *
- * Expects window.rshLanding = { deadline, paySource }: the deadline in Unix
- * milliseconds, and the name of the payment page's field for the visitor's
- * source (empty when that is switched off).
+ * Expects window.rshLanding = { deadline, payUtm, paySource }: the deadline
+ * in Unix milliseconds; whether payment links carry the visitor's utm_*
+ * parameters; and the name of an extra field of the payment page for the
+ * source in one line (empty when not used).
  */
 (function () {
 	'use strict';
@@ -367,44 +368,77 @@
 	/* ------------------------------------------------------------------ */
 
 	// Payment happens on Cardcom's page, away from this site. To know later
-	// where each buyer came from, every payment link carries the visitor's
-	// source in the field Cardcom was set up to keep with the transaction:
-	// "source / medium / campaign" from the ad's link (utm_*), kept for the
-	// session; otherwise the site that sent her; otherwise "direct".
+	// where each buyer came from, payment links carry the visitor's source in
+	// the parameters Cardcom's page accepts: utm_source, utm_medium,
+	// utm_campaign, utm_content and utm_term, taken from the ad's link and kept
+	// for the session. Without an ad link, utm_source is the site that sent
+	// her, or "direct". The same source can also go, in one line, into one
+	// more field of Cardcom's (ReturnData, a custom field).
 	(function paySource() {
 		var field = config.paySource;
-		if (!field) {
+		if (!config.payUtm && !field) {
 			return;
 		}
 
-		var value = '';
+		var KEYS = ['source', 'medium', 'campaign', 'content', 'term'];
+		var utm = {};
+
+		function clean(value) {
+			return String(value || '').replace(/[^\p{L}\p{N} _.\/-]/gu, '').trim().slice(0, 60);
+		}
+
+		function read(source) {
+			var found = {};
+			KEYS.forEach(function (key) {
+				var value = clean(source(key));
+				if (value) {
+					found[key] = value;
+				}
+			});
+			return found;
+		}
+
 		try {
 			var params = new URLSearchParams(window.location.search);
-			var parts = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (key) {
-				return (params.get(key) || '').slice(0, 60);
+			utm = read(function (key) {
+				return params.get('utm_' + key);
 			});
-			if (parts.join('')) {
-				window.sessionStorage.setItem('rsh_utm', parts.join(' / '));
-			}
-			value = (window.sessionStorage.getItem('rsh_utm') || '').split(' / ').filter(Boolean).join(' / ');
 
-			if (!value) {
+			if (Object.keys(utm).length) {
+				window.sessionStorage.setItem('rsh_src', JSON.stringify(utm));
+			} else {
+				var stored = JSON.parse(window.sessionStorage.getItem('rsh_src') || '{}') || {};
+				utm = read(function (key) {
+					return stored[key];
+				});
+			}
+
+			if (!Object.keys(utm).length) {
 				var from = document.referrer ? new URL(document.referrer).hostname : '';
 				if (from && from !== window.location.hostname) {
 					window.sessionStorage.setItem('rsh_ref', from);
 				}
-				value = window.sessionStorage.getItem('rsh_ref') || 'direct';
+				utm = { source: clean(window.sessionStorage.getItem('rsh_ref')) || 'direct' };
 			}
 		} catch (e) {
-			value = value || 'direct';
+			utm = Object.keys(utm).length ? utm : { source: 'direct' };
 		}
 
-		value = value.replace(/[^\p{L}\p{N} _.\/-]/gu, '').slice(0, 100);
+		var line = [utm.source, utm.medium, utm.campaign].filter(Boolean).join(' / ');
 
 		each('a[data-rsh-pay]', function (link) {
 			try {
 				var url = new URL(link.href);
-				url.searchParams.set(field, value);
+				if (config.payUtm) {
+					KEYS.forEach(function (key) {
+						if (utm[key]) {
+							url.searchParams.set('utm_' + key, utm[key]);
+						}
+					});
+				}
+				if (field) {
+					url.searchParams.set(field, line);
+				}
 				link.href = url.toString();
 			} catch (e) {
 				// A link that is not a full address is left as it is.

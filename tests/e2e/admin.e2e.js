@@ -267,8 +267,20 @@ async function frontHtml(browser) {
 	check('the source is kept for the rest of the browser session', new URL(await keeper.locator('a[data-rsh-pay]').first().getAttribute('href')).searchParams.get('ReturnValue') === 'instagram');
 	await sameSession.close();
 	await page.fill('#rsh-pay_source', '');
+	await page.check('#rsh-pay_utm');
 	await save(page);
-	check('emptying the field switches it off', (await payHrefs(LANDING + '?utm_source=facebook')).every((href) => !href.includes('?')));
+	const native = new URL((await payHrefs(LANDING + '?utm_source=facebook&utm_medium=cpc&utm_campaign=hanukkah&utm_content=video1&utm_term=cakes&other=x'))[0]).searchParams;
+	check('with the switch on, payment links carry Cardcom\'s own utm parameters, and nothing else from the address', ['source', 'medium', 'campaign', 'content', 'term'].map((key) => native.get('utm_' + key)).join() === 'facebook,cpc,hanukkah,video1,cakes' && !native.has('other') && !native.has('ReturnValue'), native.toString());
+	const nativeDirect = new URL((await payHrefs(LANDING))[0]).searchParams;
+	check('a visitor with no ad link is utm_source=direct, with no other utm parameter', nativeDirect.get('utm_source') === 'direct' && [...nativeDirect.keys()].length === 1, nativeDirect.toString());
+	await page.fill('#rsh-pay_source', 'ReturnData');
+	await save(page);
+	const both = new URL((await payHrefs(LANDING + '?utm_source=facebook&utm_campaign=hanukkah'))[0]).searchParams;
+	check('both ways can run together', both.get('utm_source') === 'facebook' && both.get('utm_campaign') === 'hanukkah' && both.get('ReturnData') === 'facebook / hanukkah', both.toString());
+	await page.fill('#rsh-pay_source', '');
+	await page.uncheck('#rsh-pay_utm');
+	await save(page);
+	check('switching both off leaves the links as they were', (await payHrefs(LANDING + '?utm_source=facebook')).every((href) => !href.includes('?')));
 
 	/* ---------------------------------------------------------------- */
 	console.log('\nQuestions and answers');

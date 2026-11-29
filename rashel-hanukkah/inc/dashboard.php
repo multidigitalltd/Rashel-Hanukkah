@@ -301,8 +301,14 @@ function rsh_dashboard_settings() {
 			__( 'מוצג בסקשן ההטבות ובכל כרטיס קורס. אותיות לטיניות, ספרות ומקף בלבד. שדה ריק מסתיר את הקופון מהעמוד.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row(
+			'rsh-pay_utm',
+			__( 'מקור הרכישה: פרמטרי UTM', 'rashel-hanukkah' ),
+			rsh_dashboard_checkbox( 'pay_utm', (bool) rsh_setting( 'pay_utm' ), __( 'להעביר לעמוד התשלום של קארדקום מאיפה הגולשת הגיעה', 'rashel-hanukkah' ) ),
+			__( 'כל כפתור תשלום מצרף לקישור את utm_source, utm_medium, utm_campaign, utm_content ו-utm_term מהקישור הפרסומי שדרכו הגולשת הגיעה. בלי קישור פרסומי, utm_source הוא האתר המפנה או direct. כדי שקארדקום יעביר אותם לדף ההצלחה ול-Webhook צריך לסמן אצלם "העברת פרמטרים נוספים" בהגדרות הסליקה.', 'rashel-hanukkah' )
+		);
+		rsh_dashboard_row(
 			'rsh-pay_source',
-			__( 'מעקב אחרי מקור הרכישה', 'rashel-hanukkah' ),
+			__( 'מקור הרכישה: שדה נוסף', 'rashel-hanukkah' ),
 			rsh_dashboard_input(
 				'pay_source',
 				(string) rsh_setting( 'pay_source' ),
@@ -312,7 +318,7 @@ function rsh_dashboard_settings() {
 					'maxlength' => '60',
 				)
 			),
-			__( 'שם השדה שעמוד התשלום של קארדקום מקבל בקישור ושומר עם העסקה (את השם מקבלים מקארדקום). כשהשדה מלא, כל כפתור תשלום מעביר לקארדקום מאיפה הגולשת הגיעה: מקור / מדיום / קמפיין מהקישור הפרסומי (utm), ואם אין, האתר המפנה או direct. שדה ריק מכבה את המעקב.', 'rashel-hanukkah' )
+			__( 'לא חובה. שם של שדה נוסף בקארדקום שיקבל את המקור בשורה אחת ("מקור / מדיום / קמפיין"), למשל ReturnData או custom_field_01. שדה ריק: לא נשלח.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row(
 			'rsh-phone',
@@ -600,7 +606,7 @@ function rsh_validate_settings( array $input ) {
 		$refused = true;
 	}
 
-	foreach ( array( 'sticky_bar', 'a11y_toolbar', 'credit' ) as $flag ) {
+	foreach ( array( 'sticky_bar', 'a11y_toolbar', 'credit', 'pay_utm' ) as $flag ) {
 		$values[ $flag ] = ! empty( $input[ $flag ] );
 	}
 

@@ -25,6 +25,7 @@ function rsh_setting_defaults() {
 		'deadline'       => '2026-12-13T23:59:59',
 		'discount'       => 50,
 		'coupon'         => 'H50',
+		'pay_utm'        => false,
 		'pay_source'     => '',
 		'sticky_bar'     => true,
 		'a11y_toolbar'   => true,

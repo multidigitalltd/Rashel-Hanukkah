@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.2.1: 2026-11-29
+
+### Changed
+
+- Buyer-source tracking now speaks Cardcom's own parameters, as documented in their article on passing parameters to an "Ishurit Zahav" page: a dashboard switch makes every payment link carry `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `utm_term`, which Cardcom hands on to its success page and webhook. The one-line source can still go into one more field, such as `ReturnData` or `custom_field_01`.
+
 ## 3.2.0: 2026-11-29
 
 ### Added
