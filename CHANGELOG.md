@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.0.2: 2026-11-29
+
+### Changed
+
+- The plugin installs on PHP 8.2, which the client's server runs (exception 5, approved by the owner). The compatibility check and the end-to-end suite in CI now cover 8.2 as well as 8.3.
+
 ## 3.0.1: 2026-11-29
 
 ### Changed

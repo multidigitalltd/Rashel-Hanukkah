@@ -12,7 +12,7 @@ The Hanukkah campaign landing page of RASHEL Digital School: one long right-to-l
 
 ## Stack
 
-- WordPress 6.8+ (tested on 7.1.5), PHP 8.3+.
+- WordPress 6.8+ (tested on 7.1.5), PHP 8.2+ (the client's server runs 8.2, exception 5; write code that runs on both, CI runs the end-to-end suite on 8.2 and 8.3).
 - MySQL 8 / MariaDB 10.11 in production. The end-to-end suite runs on SQLite.
 - No runtime dependencies, no plugins required, no jQuery, no build step on the server. Composer and npm hold development tools only; both lock files are committed.
 - Mail through `wp_mail()`.

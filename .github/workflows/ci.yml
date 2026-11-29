@@ -76,15 +76,20 @@ jobs:
         run: semgrep scan --config p/php --config p/javascript --config p/owasp-top-ten --error --metrics=off --exclude vendor --exclude docs --exclude node_modules
 
   e2e:
-    name: End-to-end (Chromium, axe, Lighthouse)
+    name: End-to-end (Chromium, axe, Lighthouse), PHP ${{ matrix.php }}
     runs-on: ubuntu-24.04
     needs: php
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.2 is what the client's server runs (exception 5); 8.3 is the standard.
+        php: ['8.2', '8.3']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           extensions: sodium, mbstring, pdo_sqlite, sqlite3, gd
           coverage: none
 
@@ -129,7 +134,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: e2e-results
+          name: e2e-results-php${{ matrix.php }}
           path: |
             ${{ runner.temp }}/e2e/shots
             ${{ runner.temp }}/e2e/lighthouse-*.json

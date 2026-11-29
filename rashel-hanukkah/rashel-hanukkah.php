@@ -3,9 +3,9 @@
  * Plugin Name:       Rashel Hanukkah Landing Page
  * Plugin URI:        https://m-d.co.il
  * Description:       דף הנחיתה של קמפיין חנוכה של RASHEL Digital School כעמוד אחד בתוך אתר קיים: העמוד, לוח בקרה לניהול התוכן והתמונות, קורסים ולידים. העמוד מוצג בעיצוב שלו, בלי התבנית ובלי בונה העמודים של האתר.
- * Version:           3.0.1
+ * Version:           3.0.2
  * Requires at least: 6.8
- * Requires PHP:      8.3
+ * Requires PHP:      8.2
  * Author:            Multi Digital
  * Author URI:        https://m-d.co.il
  * License:           Proprietary
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RSH_VERSION', '3.0.1' );
+define( 'RSH_VERSION', '3.0.2' );
 define( 'RSH_FILE', __FILE__ );
 define( 'RSH_DIR', __DIR__ );
 define( 'RSH_URI', untrailingslashit( plugins_url( '', __FILE__ ) ) );
