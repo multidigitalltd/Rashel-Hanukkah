@@ -302,23 +302,9 @@ function rsh_dashboard_settings() {
 		);
 		rsh_dashboard_row(
 			'rsh-pay_utm',
-			__( 'מקור הרכישה: פרמטרי UTM', 'rashel-hanukkah' ),
+			__( 'מעקב אחרי מקור הרכישה', 'rashel-hanukkah' ),
 			rsh_dashboard_checkbox( 'pay_utm', (bool) rsh_setting( 'pay_utm' ), __( 'להעביר לעמוד התשלום של קארדקום מאיפה הגולשת הגיעה', 'rashel-hanukkah' ) ),
 			__( 'כל כפתור תשלום מצרף לקישור את utm_source, utm_medium, utm_campaign, utm_content ו-utm_term מהקישור הפרסומי שדרכו הגולשת הגיעה. בלי קישור פרסומי, utm_source הוא האתר המפנה או direct. כדי שקארדקום יעביר אותם לדף ההצלחה ול-Webhook צריך לסמן אצלם "העברת פרמטרים נוספים" בהגדרות הסליקה.', 'rashel-hanukkah' )
-		);
-		rsh_dashboard_row(
-			'rsh-pay_source',
-			__( 'מקור הרכישה: שדה נוסף', 'rashel-hanukkah' ),
-			rsh_dashboard_input(
-				'pay_source',
-				(string) rsh_setting( 'pay_source' ),
-				array(
-					'class'     => 'regular-text',
-					'dir'       => 'ltr',
-					'maxlength' => '60',
-				)
-			),
-			__( 'לא חובה. שם של שדה נוסף בקארדקום שיקבל את המקור בשורה אחת ("מקור / מדיום / קמפיין"), למשל ReturnData או custom_field_01. שדה ריק: לא נשלח.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row(
 			'rsh-phone',
@@ -595,13 +581,6 @@ function rsh_validate_settings( array $input ) {
 	$coupon = strtoupper( $text( 'coupon' ) );
 	if ( '' === $coupon || 1 === preg_match( '/^[A-Z0-9-]{2,20}$/', $coupon ) ) {
 		$values['coupon'] = $coupon;
-	} else {
-		$refused = true;
-	}
-
-	$source = $text( 'pay_source' );
-	if ( '' === $source || 1 === preg_match( '/^[A-Za-z0-9_.\-\[\]]{1,60}$/', $source ) ) {
-		$values['pay_source'] = $source;
 	} else {
 		$refused = true;
 	}

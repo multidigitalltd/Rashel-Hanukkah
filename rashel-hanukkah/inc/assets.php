@@ -133,9 +133,8 @@ function rsh_enqueue_assets() {
 		'rsh-landing',
 		'window.rshLanding=' . wp_json_encode(
 			array(
-				'deadline'  => rsh_deadline() * 1000,
-				'payUtm'    => (bool) rsh_setting( 'pay_utm' ),
-				'paySource' => (string) rsh_setting( 'pay_source' ),
+				'deadline' => rsh_deadline() * 1000,
+				'payUtm'   => (bool) rsh_setting( 'pay_utm' ),
 			)
 		) . ';',
 		'before'

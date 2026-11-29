@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.2.2: 2026-11-29
+
+### Removed
+
+- The optional extra field for the buyer's source (`ReturnData`, a custom field): not needed. Tracking is one switch that sends Cardcom its utm parameters.
+
 ## 3.2.1: 2026-11-29
 
 ### Changed

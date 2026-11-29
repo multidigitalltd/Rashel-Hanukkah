@@ -12,10 +12,9 @@
  * accessibility toolbar asked for reduced motion, and the toolbar's "stop
  * animations" removes it on the spot.
  *
- * Expects window.rshLanding = { deadline, payUtm, paySource }: the deadline
- * in Unix milliseconds; whether payment links carry the visitor's utm_*
- * parameters; and the name of an extra field of the payment page for the
- * source in one line (empty when not used).
+ * Expects window.rshLanding = { deadline, payUtm }: the deadline in Unix
+ * milliseconds, and whether payment links carry the visitor's utm_*
+ * parameters.
  */
 (function () {
 	'use strict';
@@ -372,11 +371,9 @@
 	// the parameters Cardcom's page accepts: utm_source, utm_medium,
 	// utm_campaign, utm_content and utm_term, taken from the ad's link and kept
 	// for the session. Without an ad link, utm_source is the site that sent
-	// her, or "direct". The same source can also go, in one line, into one
-	// more field of Cardcom's (ReturnData, a custom field).
+	// her, or "direct".
 	(function paySource() {
-		var field = config.paySource;
-		if (!config.payUtm && !field) {
+		if (!config.payUtm) {
 			return;
 		}
 
@@ -424,21 +421,14 @@
 			utm = Object.keys(utm).length ? utm : { source: 'direct' };
 		}
 
-		var line = [utm.source, utm.medium, utm.campaign].filter(Boolean).join(' / ');
-
 		each('a[data-rsh-pay]', function (link) {
 			try {
 				var url = new URL(link.href);
-				if (config.payUtm) {
-					KEYS.forEach(function (key) {
-						if (utm[key]) {
-							url.searchParams.set('utm_' + key, utm[key]);
-						}
-					});
-				}
-				if (field) {
-					url.searchParams.set(field, line);
-				}
+				KEYS.forEach(function (key) {
+					if (utm[key]) {
+						url.searchParams.set('utm_' + key, utm[key]);
+					}
+				});
 				link.href = url.toString();
 			} catch (e) {
 				// A link that is not a full address is left as it is.
