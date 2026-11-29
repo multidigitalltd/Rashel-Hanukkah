@@ -13,6 +13,7 @@ const { BASE, LANDING, chromium, check, axe, watch, signIn, acknowledgePrivacy, 
 const ADMIN = BASE + '/wp-admin/';
 const DASHBOARD = ADMIN + 'admin.php?page=rsh-dashboard';
 const LEADS = ADMIN + 'edit.php?post_type=rsh_lead';
+const AUDIT = ADMIN + 'admin-post.php?action=e2e_audit';
 const SECRET = 'e2e-webhook-secret-0123456789';
 
 /**
@@ -111,9 +112,9 @@ async function frontHtml(browser) {
 	await save(page);
 	check('a saved secret can be cleared', /לא הוגדר/.test(await page.evaluate(() => document.getElementById('rsh-webhook_secret').parentNode.textContent)));
 
-	await page.goto(DASHBOARD + '&tab=log', { waitUntil: 'domcontentloaded' });
-	const log = await page.textContent('.rsh-admin table');
-	check('the audit log names who changed which fields, without values', log.includes('e2e-admin') && log.includes('phone') && log.includes('cta') && log.includes('webhook_secret: updated') && !log.includes(SECRET) && !log.includes('03-5550000'));
+	check('the dashboard has no log screen', (await page.locator('.nav-tab[href*="tab=log"]').count()) === 0 && (await page.locator('.nav-tab').count()) === 5);
+	const log = await (await context.request.get(AUDIT)).text();
+	check('the record names who changed which fields, without values', log.includes('e2e-admin') && log.includes('phone') && log.includes('cta') && log.includes('webhook_secret: updated') && !log.includes(SECRET) && !log.includes('03-5550000'));
 
 	/* ---------------------------------------------------------------- */
 	console.log('\nCourses');
@@ -159,9 +160,8 @@ async function frontHtml(browser) {
 	check('a cell that starts like a formula is defused', csv.includes('"\'=HYPERLINK(""http://evil.test"")"'), csv.split('\n').find((line) => line.includes('HYPERLINK')));
 	check('a source on another site and markup in the campaign were not stored', !csv.includes('evil.test/phish') && !csv.includes('<script>'));
 
-	await page.goto(DASHBOARD + '&tab=log', { waitUntil: 'domcontentloaded' });
-	const leadLog = await page.textContent('.rsh-admin table');
-	check('viewing, changing and exporting leads are in the audit log', leadLog.includes('צפייה בליד') && leadLog.includes('שינוי סטטוס ליד') && leadLog.includes('ייצוא לידים') && !leadLog.includes('054-1234567'));
+	const leadLog = await (await context.request.get(AUDIT)).text();
+	check('viewing, changing and exporting leads are still recorded, without personal details', / \| view \| /.test(leadLog) && / \| status \| /.test(leadLog) && / \| export \| /.test(leadLog) && !leadLog.includes('054-1234567'));
 	check('no console errors or failed requests', problems.length === 0, problems.join('\n       '));
 
 	const exportUrl = await (async () => {
@@ -233,6 +233,49 @@ async function frontHtml(browser) {
 	check('and back', /class="[^"]*rsh-landing/.test(await frontHtml(browser)));
 	await page.goto(ADMIN + 'edit.php?post_type=page', { waitUntil: 'domcontentloaded' });
 	check('the list of pages marks which page is the landing page', (await page.locator('#post-' + landingId + ' .post-state', { hasText: 'דף הנחיתה של חנוכה' }).count()) === 1);
+
+	/* ---------------------------------------------------------------- */
+	console.log('\nQuestions and answers');
+	const FAQ = DASHBOARD + '&tab=faq';
+	check('with no questions the page has no such section', !(await frontHtml(browser)).includes('rsh-faq'));
+	await page.goto(FAQ, { waitUntil: 'domcontentloaded' });
+	const faqViolations = (await axe(page)).filter((violation) => /rsh-/.test(violation.target));
+	check('the tab offers three empty rows, each field with a label, and axe finds no violations', (await page.locator('.rsh-faq-row').count()) === 3 && (await page.locator('.rsh-faq-row label').count()) === 9 && faqViolations.length === 0, JSON.stringify(faqViolations));
+	await page.fill('#rsh-faq-0-q', 'איך נראה הקורס?');
+	await page.fill('#rsh-faq-0-a', 'שיעורים מוקלטים, בזמן שנוח לך.\n\nהגישה נשארת לשנתיים.');
+	await page.fill('#rsh-faq-1-q', 'צריך ניסיון <b>קודם</b>?');
+	await page.fill('#rsh-faq-1-a', 'לא. <script>alert(1)</script>מתחילים מהבסיס.');
+	await page.fill('#rsh-faq-2-q', 'שאלה בלי תשובה');
+	await save(page);
+	check('two questions are saved, and the row with no answer is refused and reported', (await page.locator('.notice-warning').count()) === 1 && (await page.inputValue('#rsh-faq-0-q')) === 'איך נראה הקורס?' && (await page.inputValue('#rsh-faq-1-q')).startsWith('צריך ניסיון') && (await page.locator('.rsh-faq-row').count()) === 5);
+	const withFaq = await frontHtml(browser);
+	check('the questions reach the page as text, never as markup', withFaq.includes('איך נראה הקורס?') && withFaq.includes('<p>הגישה נשארת לשנתיים.</p>') && !withFaq.includes('<script>alert(1)</script>') && !withFaq.includes('<b>קודם</b>'));
+	check('and as FAQPage structured data', /"@type":"FAQPage"/.test(withFaq) && /"@type":"Question","name":"איך נראה הקורס\?"/.test(withFaq));
+	await page.fill('#rsh-faq-1-pos', '5');
+	await save(page);
+	check('a position number reorders the list', (await page.inputValue('#rsh-faq-0-q')).startsWith('צריך ניסיון') && (await page.inputValue('#rsh-faq-1-q')) === 'איך נראה הקורס?');
+
+	const asking = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	await acknowledgePrivacy(asking, await privacyVersion(browser));
+	const reader = await asking.newPage();
+	await reader.goto(LANDING, { waitUntil: 'load' });
+	await reader.locator('.rsh-faq').scrollIntoViewIfNeeded();
+	await reader.waitForTimeout(1200);
+	check('the section sits right before the consultation form, with every answer closed', await reader.evaluate(() => document.querySelector('.rsh-faq').nextElementSibling.classList.contains('rsh-consult')) && (await reader.locator('.rsh-faq__item[open]').count()) === 0 && (await reader.locator('.rsh-faq__item').count()) === 2);
+	await reader.focus('.rsh-faq__item:first-of-type summary');
+	await reader.keyboard.press('Enter');
+	check('a question opens from the keyboard and shows its answer', (await reader.locator('.rsh-faq__item[open]').count()) === 1 && (await reader.locator('.rsh-faq__item[open] .rsh-faq__a').isVisible()));
+	const askingViolations = await axe(reader);
+	check('axe finds no violations with a question open', askingViolations.length === 0, JSON.stringify(askingViolations));
+	await reader.setViewportSize({ width: 320, height: 640 });
+	check('nothing overflows on a 320px screen', await reader.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+	await asking.close();
+
+	await page.goto(FAQ, { waitUntil: 'domcontentloaded' });
+	await page.fill('#rsh-faq-0-q', '');
+	await page.fill('#rsh-faq-0-a', '');
+	await save(page);
+	check('emptying a row removes its question', (await page.locator('.rsh-faq-row').count()) === 4 && !(await frontHtml(browser)).includes('צריך ניסיון'));
 
 	/* ---------------------------------------------------------------- */
 	console.log('\nPhotos and galleries');
@@ -325,7 +368,7 @@ async function frontHtml(browser) {
 	await page.locator('[data-rsh-media]:has(#rsh-portrait) [data-rsh-media-reset]').click();
 	await save(page);
 	check('"back to the original file" restores the bundled photo', (await frontHtml(browser)).includes('rashel-portrait.webp'));
-	check('media changes are in the audit log', (await (await context.request.get(DASHBOARD + '&tab=log')).text()).includes('שינוי תמונות'));
+	check('media changes are recorded', / \| media \| /.test(await (await context.request.get(AUDIT)).text()));
 
 	const gallery = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	await acknowledgePrivacy(gallery, await privacyVersion(browser));
@@ -371,6 +414,8 @@ async function frontHtml(browser) {
 	check('a settings save is refused', editorSave.status() === 403);
 	const editorMedia = await editorContext.request.post(ADMIN + 'admin-post.php', { form: { action: 'rsh_save', rsh_tab: 'media', 'rsh[portrait]': '1' } });
 	check('and so is a media save', editorMedia.status() === 403);
+	const editorFaq = await editorContext.request.post(ADMIN + 'admin-post.php', { form: { action: 'rsh_save', rsh_tab: 'faq', 'rsh[faq][0][q]': 'x', 'rsh[faq][0][a]': 'y' } });
+	check('and a questions save', editorFaq.status() === 403);
 	const types = await editorContext.request.get(BASE + '/wp-json/wp/v2/types');
 	check('leads and courses are not exposed over the REST API', types.status() === 200 && !(await types.text()).includes('rsh_'));
 	await editorContext.close();

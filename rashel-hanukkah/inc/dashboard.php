@@ -27,9 +27,9 @@ function rsh_dashboard_tabs() {
 	return array(
 		'settings'    => __( 'הגדרות', 'rashel-hanukkah' ),
 		'texts'       => __( 'טקסטים', 'rashel-hanukkah' ),
+		'faq'         => __( 'שאלות ותשובות', 'rashel-hanukkah' ),
 		'media'       => __( 'תמונות וגלריות', 'rashel-hanukkah' ),
 		'connections' => __( 'חיבורים ולידים', 'rashel-hanukkah' ),
-		'log'         => __( 'יומן פעולות', 'rashel-hanukkah' ),
 	);
 }
 
@@ -110,28 +110,26 @@ function rsh_dashboard_page() {
 			<?php endforeach; ?>
 		</nav>
 
-		<?php if ( 'log' === $tab ) : ?>
-			<?php rsh_dashboard_log(); ?>
-		<?php else : ?>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rsh-admin__form">
-				<input type="hidden" name="action" value="rsh_save">
-				<input type="hidden" name="rsh_tab" value="<?php echo esc_attr( $tab ); ?>">
-				<?php wp_nonce_field( 'rsh_save_' . $tab, 'rsh_nonce' ); ?>
-				<?php
-				if ( 'texts' === $tab ) {
-					rsh_dashboard_texts();
-				} elseif ( 'media' === $tab ) {
-					rsh_dashboard_media();
-				} elseif ( 'connections' === $tab ) {
-					rsh_dashboard_connections();
-				} else {
-					rsh_dashboard_settings();
-				}
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rsh-admin__form">
+			<input type="hidden" name="action" value="rsh_save">
+			<input type="hidden" name="rsh_tab" value="<?php echo esc_attr( $tab ); ?>">
+			<?php wp_nonce_field( 'rsh_save_' . $tab, 'rsh_nonce' ); ?>
+			<?php
+			if ( 'texts' === $tab ) {
+				rsh_dashboard_texts();
+			} elseif ( 'faq' === $tab ) {
+				rsh_dashboard_faq();
+			} elseif ( 'media' === $tab ) {
+				rsh_dashboard_media();
+			} elseif ( 'connections' === $tab ) {
+				rsh_dashboard_connections();
+			} else {
+				rsh_dashboard_settings();
+			}
 
-				submit_button( __( 'שמירת שינויים', 'rashel-hanukkah' ) );
-				?>
-			</form>
-		<?php endif; ?>
+			submit_button( __( 'שמירת שינויים', 'rashel-hanukkah' ) );
+			?>
+		</form>
 	</div>
 	<?php
 }
@@ -537,44 +535,6 @@ function rsh_dashboard_connections() {
 	<?php
 }
 
-/**
- * The "log" tab.
- *
- * @return void
- */
-function rsh_dashboard_log() {
-	$log    = get_option( 'rsh_audit', array() );
-	$labels = rsh_audit_labels();
-	?>
-	<p><?php esc_html_e( 'מי שינה מה ומתי: הגדרות, טקסטים ופעולות על לידים. היומן שומר את 1,000 הפעולות האחרונות, בלי ערכים ובלי פרטים אישיים.', 'rashel-hanukkah' ); ?></p>
-	<table class="widefat striped">
-		<caption class="screen-reader-text"><?php esc_html_e( 'יומן פעולות', 'rashel-hanukkah' ); ?></caption>
-		<thead><tr>
-			<th scope="col"><?php esc_html_e( 'מתי (UTC)', 'rashel-hanukkah' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'מי', 'rashel-hanukkah' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'פעולה', 'rashel-hanukkah' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'ליד', 'rashel-hanukkah' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'פרטים', 'rashel-hanukkah' ); ?></th>
-		</tr></thead>
-		<tbody>
-			<?php foreach ( array_slice( is_array( $log ) ? $log : array(), 0, 300 ) as $entry ) : ?>
-				<?php $user = get_userdata( (int) ( $entry['user'] ?? 0 ) ); ?>
-				<tr>
-					<td dir="ltr"><?php echo esc_html( (string) ( $entry['at'] ?? '' ) ); ?></td>
-					<td><?php echo esc_html( $user ? $user->display_name : __( 'מערכת', 'rashel-hanukkah' ) ); ?></td>
-					<td><?php echo esc_html( $labels[ $entry['action'] ?? '' ] ?? (string) ( $entry['action'] ?? '' ) ); ?></td>
-					<td><?php echo esc_html( empty( $entry['target'] ) ? '—' : '#' . (int) $entry['target'] ); ?></td>
-					<td><?php echo esc_html( (string) ( $entry['details'] ?? '' ) ); ?></td>
-				</tr>
-			<?php endforeach; ?>
-			<?php if ( ! $log ) : ?>
-				<tr><td colspan="5"><?php esc_html_e( 'אין עדיין פעולות ביומן.', 'rashel-hanukkah' ); ?></td></tr>
-			<?php endif; ?>
-		</tbody>
-	</table>
-	<?php
-}
-
 /*
  * Saving
  */
@@ -746,7 +706,7 @@ function rsh_dashboard_save() {
 
 	$tab = isset( $_POST['rsh_tab'] ) ? sanitize_key( wp_unslash( $_POST['rsh_tab'] ) ) : '';
 
-	if ( ! in_array( $tab, array( 'settings', 'texts', 'media', 'connections' ), true ) ) {
+	if ( ! in_array( $tab, array( 'settings', 'texts', 'faq', 'media', 'connections' ), true ) ) {
 		wp_die( esc_html__( 'בקשה לא תקינה.', 'rashel-hanukkah' ), '', array( 'response' => 400 ) );
 	}
 
@@ -766,6 +726,8 @@ function rsh_dashboard_save() {
 			update_option( 'rsh_content', $after );
 			rsh_audit( 'content', 0, implode( ', ', $keys ) );
 		}
+	} elseif ( 'faq' === $tab ) {
+		$refused = rsh_dashboard_save_faq( $input );
 	} elseif ( 'media' === $tab ) {
 		$refused = rsh_dashboard_save_media( $input );
 	} else {

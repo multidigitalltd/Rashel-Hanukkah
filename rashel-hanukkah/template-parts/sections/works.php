@@ -4,7 +4,8 @@
  *
  * The section is printed only when photos were chosen. Every photo is in the
  * markup; with JavaScript the grid opens nine at a time ("show more"), and
- * without it everything is visible.
+ * without it everything is visible. With nine photos or fewer only a phone
+ * has something left to open, so the button is marked for phones only.
  *
  * Complete groups of nine follow the pattern of the design (one tall, three
  * square, one wide, one tall, three square), which fills the grid without
@@ -60,7 +61,7 @@ $rsh_shapes    = array(
 		</ul>
 
 		<?php if ( $rsh_total > 6 ) : ?>
-			<p class="rsh-works__more">
+			<p class="rsh-works__more<?php echo $rsh_total <= RSH_WORKS_BATCH ? ' rsh-works__more--phone' : ''; ?>">
 				<button type="button" class="rsh-works__btn" data-rsh-works-more><?php rsh_the_text( 'works_more' ); ?> <span aria-hidden="true">+</span></button>
 			</p>
 		<?php endif; ?>

@@ -2,8 +2,14 @@
 /**
  * Audit log: who did what, and when (standard 15.1.4 and 15.2.3).
  *
- * One option, newest first, never autoloaded. Entries name the object and the
- * changed fields only: never a value, a secret or a visitor's personal data.
+ * One option ("rsh_audit"), newest first, never autoloaded. Entries name the
+ * object and the changed fields only: never a value, a secret or a visitor's
+ * personal data.
+ *
+ * The record has no screen: the owner removed the dashboard's log tab on
+ * 2026-11-29. It is still written, because the standard requires it and it
+ * is what answers "who exported the leads?" after an incident; it is read
+ * from the database when needed.
  *
  * @package Rashel_Hanukkah
  */
@@ -18,7 +24,7 @@ const RSH_AUDIT_MAX = 1000;
 /**
  * Record one action.
  *
- * @param string $action  Action key, see rsh_audit_labels().
+ * @param string $action  Action key: settings, content, faq, media, secret, view, status, notes, export, delete, retention.
  * @param int    $target  Object ID (a lead), 0 for anything else.
  * @param string $details Short detail without personal data.
  * @return void
@@ -39,24 +45,4 @@ function rsh_audit( $action, $target = 0, $details = '' ) {
 	);
 
 	update_option( 'rsh_audit', array_slice( $log, 0, RSH_AUDIT_MAX ), false );
-}
-
-/**
- * Human labels of the audited actions.
- *
- * @return array<string, string>
- */
-function rsh_audit_labels() {
-	return array(
-		'settings'  => __( 'שינוי הגדרות', 'rashel-hanukkah' ),
-		'content'   => __( 'שינוי טקסטים', 'rashel-hanukkah' ),
-		'media'     => __( 'שינוי תמונות', 'rashel-hanukkah' ),
-		'secret'    => __( 'עדכון מפתח סודי', 'rashel-hanukkah' ),
-		'view'      => __( 'צפייה בליד', 'rashel-hanukkah' ),
-		'status'    => __( 'שינוי סטטוס ליד', 'rashel-hanukkah' ),
-		'notes'     => __( 'עדכון הערות ליד', 'rashel-hanukkah' ),
-		'export'    => __( 'ייצוא לידים', 'rashel-hanukkah' ),
-		'delete'    => __( 'מחיקת ליד', 'rashel-hanukkah' ),
-		'retention' => __( 'מחיקה אוטומטית (תקופת שמירה)', 'rashel-hanukkah' ),
-	);
 }

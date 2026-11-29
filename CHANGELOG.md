@@ -2,6 +2,24 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.1.0: 2026-11-29
+
+### Fixed
+
+- Course prices. The numbers taken from the design were the list prices, and the page showed them as the sale prices with a doubled list price beside them. The sale price is now half of each (finger food: 240 instead of 480), and the old number is the crossed-out list price. A site that was already installed is corrected once: only courses the installer created and nobody repriced are touched.
+
+### Added
+
+- A questions and answers section before the consultation form, edited in a new dashboard tab (add, edit, remove, reorder). Native `<details>`, FAQPage structured data, and no section at all when there are no questions.
+
+### Removed
+
+- The dashboard's log tab, by the owner's decision. The record itself is still written, as the standard requires (15.1.4, 15.2.3).
+
+### Changed
+
+- No script measures layout at start-up any more (the work gallery's button and the rotating questions' progress dots did), which keeps the phone's blocking time well inside the budget.
+
 ## 3.0.2: 2026-11-29
 
 ### Changed

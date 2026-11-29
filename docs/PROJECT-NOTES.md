@@ -49,7 +49,8 @@ The end-to-end scripts build on each other and share one rate-limit window: run 
   - `inc/media.php`: the replaceable photos and videos ("slots") and the two gallery lists. Choices are attachment IDs in the option `rsh_media`; a slot without a choice prints the bundled file. Templates print through `rsh_slot_image()` and `rsh_slot_url()`.
   - `inc/dashboard-media.php` (admin only): the "photos and galleries" tab; `assets/js/admin.js` opens the media library.
   - `inc/dashboard.php` (admin only): the "ראשל חנוכה" screen. One save handler, `admin_post_rsh_save`.
-  - `inc/audit.php`: one log for settings, copy and leads, in the option `rsh_audit`.
+  - `inc/audit.php`: one record for settings, copy, media, questions and leads, in the option `rsh_audit`. It has no screen (the owner removed the log tab); it is still written and is read from the database when needed.
+  - `inc/faq.php`, `inc/dashboard-faq.php`: the questions and answers (option `rsh_faq`), their dashboard tab without scripts, and the FAQPage structured data.
   - `inc/course-data.php`: the eleven default courses with their syllabus, as plain data.
   - `inc/install.php`: activation (the eleven courses, and a draft page for the landing page), deactivation (scheduled jobs removed, data kept). `rsh_upgrade()` migrates stored data between versions (option `rsh_installed`).
 - Front end: `assets/css/main.css` on every page; `landing.css`, `landing.js` and `forms.js` only where the landing page renders (`rsh_is_landing()`). No inline styles apart from per-word animation delays.
@@ -74,6 +75,7 @@ The end-to-end scripts build on each other and share one rate-limit window: run 
 - The landing page must stay cacheable as one HTML for everyone: no nonce the script depends on, no per-visitor output, no cookie for guests. The form fetches its nonce over REST; the privacy notice decides on the client.
 - Small white text never sits on the base mauve or the base course colours; use `--rsh-mauve-strong` and the `strong` shade from `rsh_course_color()` (unit-tested for 4.5:1).
 - The long sections below the fold use `content-visibility: auto`; a test that measures them must scroll them into view first.
+- No script may read layout at start-up (`offsetWidth`, `getComputedStyle`, `scrollWidth`…): on a phone it forces the whole page to lay out and breaks the blocking-time budget. Decide in CSS or on the server, and measure only in response to the visitor.
 - Never insert content above existing content after load (layout shift). The privacy notice, the toolbar and the sticky bar are all fixed.
 - Leads are personal data: never log their values. `rsh_audit()` takes IDs and field names only.
 - Composer in a sandbox without GitHub API access: `composer install --prefer-source` works for everything except `phpstan/phpstan`, which ships as a download only.

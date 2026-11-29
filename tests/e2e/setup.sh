@@ -102,6 +102,28 @@ add_action(
 );
 GZIP
 
+# The audit record has no screen in the dashboard; the tests read it here, as an administrator.
+cat > "$wp/wp-content/mu-plugins/e2e-audit.php" <<'AUDIT'
+<?php
+add_action(
+	'admin_post_e2e_audit',
+	static function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+
+		header( 'Content-Type: text/plain; charset=utf-8' );
+
+		foreach ( (array) get_option( 'rsh_audit', array() ) as $entry ) {
+			$user = get_userdata( (int) $entry['user'] );
+			echo esc_html( implode( ' | ', array( $entry['at'], $user ? $user->user_login : '-', $entry['action'], (string) $entry['target'], $entry['details'] ) ) ) . "\n";
+		}
+
+		exit;
+	}
+);
+AUDIT
+
 cat > "$wp/wp-content/mu-plugins/e2e-no-updates.php" <<'NOUPDATES'
 <?php
 add_action(

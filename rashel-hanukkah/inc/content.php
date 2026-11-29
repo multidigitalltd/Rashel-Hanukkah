@@ -326,6 +326,17 @@ function rsh_content_schema() {
 				),
 			),
 		),
+		'faq'          => array(
+			'label'  => __( 'שאלות ותשובות', 'rashel-hanukkah' ),
+			'fields' => array(
+				'faq_ttl' => array(
+					'label'   => __( 'כותרת', 'rashel-hanukkah' ),
+					'type'    => 'text',
+					'default' => 'שאלות ותשובות',
+					'help'    => __( 'השאלות והתשובות עצמן נערכות בלשונית "שאלות ותשובות".', 'rashel-hanukkah' ),
+				),
+			),
+		),
 		'works'        => array(
 			'label'  => __( 'עבודות של תלמידות', 'rashel-hanukkah' ),
 			'fields' => array(

@@ -109,12 +109,19 @@
 			});
 
 			dots.forEach(function (dot, n) {
-				// Restart the fill of the dot that becomes active.
+				// Restart the fill of the dot that becomes active: the class comes off
+				// now and goes back on two frames later, which restarts the animation
+				// without asking the browser to lay the page out in between.
 				dot.classList.remove('is-active');
 				dot.classList.toggle('is-done', n < current);
 				if (n === current) {
-					void dot.offsetWidth;
-					dot.classList.add('is-active');
+					window.requestAnimationFrame(function () {
+						window.requestAnimationFrame(function () {
+							if (n === current) {
+								dot.classList.add('is-active');
+							}
+						});
+					});
 					dot.setAttribute('aria-current', 'true');
 				} else {
 					dot.removeAttribute('aria-current');
@@ -398,7 +405,8 @@
 			});
 		}
 
-		update();
+		// Nothing is measured at start-up (it would force the layout of a section
+		// far below the fold): the stylesheet decides whether the button shows.
 		phone.addEventListener('change', update);
 
 		if (!button) {

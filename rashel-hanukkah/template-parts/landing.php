@@ -20,4 +20,5 @@ rsh_part( 'sections/about' );
 rsh_ticker( 'right' );
 rsh_part( 'sections/testimonials' );
 rsh_part( 'sections/works' );
+rsh_part( 'sections/faq' );
 rsh_part( 'sections/consult' );

@@ -23,7 +23,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'מאפים, מנות מיני מעוצבות וסלטים בכוסות — כל מה שהופך בר מלוח לחוויה.',
-		'price'    => 480,
+		'price'    => 240,
 		'pay'      => 'https://secure.cardcom.solutions/e/7xawlDTOCUSOSJYdwCPVmA',
 		'image'    => 'finger-food',
 		'syllabus' => implode(
@@ -41,7 +41,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'טמפרור שוקולד, מקרון צרפתי וגנאשים — היסודות שעליהם נבנה כל קינוח גורמה.',
-		'price'    => 696,
+		'price'    => 348,
 		'pay'      => 'https://secure.cardcom.solutions/e/OB6CCfcpW0M3qRmVSBqew',
 		'image'    => 'patisserie',
 		'syllabus' => implode(
@@ -58,7 +58,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'מרנגים, פאי לימון, פרלינה, פנקוטה תות וקרמל — קינוחים אישיים שגונבים את ההצגה.',
-		'price'    => 480,
+		'price'    => 240,
 		'pay'      => 'https://secure.cardcom.solutions/e/CMWPNMFEO0SkbraGWgDokQ',
 		'image'    => 'dessert-cups',
 		'syllabus' => implode(
@@ -77,7 +77,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'מוסים עשירים, טכניקות ציפוי וגלסאז\', ודגשים לקינוחי בופה ברמת אירועי יוקרה.',
-		'price'    => 696,
+		'price'    => 348,
 		'pay'      => 'https://secure.cardcom.solutions/e/djIOfupgWkapxZtCp5g6xg',
 		'image'    => 'modern-desserts',
 		'syllabus' => implode(
@@ -94,7 +94,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'עיצוב קאפקייקס ועיטוף עוגת קומות — כולל בונוס עוגת קלקר.',
-		'price'    => 696,
+		'price'    => 348,
 		'pay'      => 'https://secure.cardcom.solutions/e/RkGvG4P84UeSHkEhIaitCw',
 		'image'    => 'cupcakes',
 		'syllabus' => implode(
@@ -113,7 +113,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'הכנה, ציפוי, איור וזילוף — עוגיות ממותגות ומושלמות לכל אירוע ושליחה.',
-		'price'    => 480,
+		'price'    => 240,
 		'pay'      => 'https://secure.cardcom.solutions/e/Sv2oMRLKdEGVTX0Jbvdyw',
 		'image'    => 'royal-icing',
 		'syllabus' => implode(
@@ -130,7 +130,7 @@ return array(
 		'cat'      => 'culinary',
 		'tag'      => '',
 		'hook'     => 'חיתוך, עיטוף ואריזה, מגשי פירות ובר פירות שלם — כולל בונוס עיצוב על קיאק.',
-		'price'    => 792,
+		'price'    => 396,
 		'pay'      => 'https://secure.cardcom.solutions/e/reh7OMdL006XmM4r8ddXRg',
 		'image'    => 'fruit-design',
 		'syllabus' => implode(
@@ -148,7 +148,7 @@ return array(
 		'cat'      => 'design',
 		'tag'      => 'קורס #1',
 		'hook'     => 'מקונספט ואסטרטגיית מיתוג ועד דפוס ואקססוריז — כולל בונוס מיני בר ומארזים.',
-		'price'    => 2160,
+		'price'    => 1080,
 		'pay'      => 'https://secure.cardcom.solutions/e/pmxvkYShaUqAlo8DVejByg',
 		'image'    => 'branding',
 		'syllabus' => implode(
@@ -168,7 +168,7 @@ return array(
 		'cat'      => 'design',
 		'tag'      => 'קורס #2',
 		'hook'     => 'מבר בסיסי ועד קוליסות וקירות PVC — כולל בונוס עבודה מול נגר.',
-		'price'    => 3120,
+		'price'    => 1560,
 		'pay'      => 'https://secure.cardcom.solutions/e/N04tyKllp0qXlGVERwdrbw',
 		'image'    => 'bars',
 		'syllabus' => implode(
@@ -187,7 +187,7 @@ return array(
 		'cat'      => 'design',
 		'tag'      => 'קורס #3',
 		'hook'     => 'מבוא, שזירות קלאסיות ומודרניות, אדניות ופיסול — כולל בונוס עיצוב שולחן ביתי.',
-		'price'    => 3120,
+		'price'    => 1560,
 		'pay'      => 'https://secure.cardcom.solutions/e/AOtrYuAb4E2PSiZTz1sg',
 		'image'    => 'flowers',
 		'syllabus' => implode(
@@ -206,7 +206,7 @@ return array(
 		'cat'      => 'design',
 		'tag'      => 'קורס #4',
 		'hook'     => 'מרכזי שולחן, שערים וקירות בלונים ומתנות — כולל בונוס קיר צילום.',
-		'price'    => 1800,
+		'price'    => 900,
 		'pay'      => 'https://secure.cardcom.solutions/e/TR7YSnjwIECDLZAdlPumdw',
 		'image'    => 'balloons',
 		'syllabus' => implode(

@@ -93,10 +93,44 @@ function rsh_upgrade() {
 		}
 	}
 
+	if ( version_compare( $installed, '3.1.0', '<' ) ) {
+		rsh_upgrade_prices();
+	}
+
 	update_option( 'rsh_installed', RSH_VERSION, false );
 	rsh_flush_courses();
 }
 add_action( 'admin_init', 'rsh_upgrade' );
+
+/**
+ * Version 3.1.0 corrected the prices: the numbers the installer had stored as
+ * sale prices were the list prices, so the sale price is half of each. Only a
+ * course the installer created and nobody repriced is touched: it still points
+ * at its bundled photo, still holds exactly the old number, and has no list
+ * price of its own.
+ *
+ * @return void
+ */
+function rsh_upgrade_prices() {
+	$defaults = array_column( rsh_default_courses(), 'price', 'image' );
+	$posts    = get_posts(
+		array(
+			'post_type'      => 'rsh_course',
+			'post_status'    => 'any',
+			'posts_per_page' => 60,
+			'no_found_rows'  => true,
+		)
+	);
+
+	foreach ( $posts as $post ) {
+		$image = (string) get_post_meta( $post->ID, 'rsh_image', true );
+		$price = (int) get_post_meta( $post->ID, 'rsh_price', true );
+
+		if ( isset( $defaults[ $image ] ) && 2 * $defaults[ $image ] === $price && 0 === (int) get_post_meta( $post->ID, 'rsh_original', true ) ) {
+			update_post_meta( $post->ID, 'rsh_price', $defaults[ $image ] );
+		}
+	}
+}
 
 /**
  * Create the page that will show the landing page, as a draft, unless a page

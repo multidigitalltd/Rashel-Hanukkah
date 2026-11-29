@@ -107,6 +107,36 @@ update_option( 'rsh_settings', $rsh_settings );
 $rsh_landing = rsh_landing_page_id();
 printf( "plugin activated: version %s, %d courses, landing page %d (%s)\n", RSH_VERSION, count( rsh_courses() ), $rsh_landing, (string) get_post_status( $rsh_landing ) );
 
+// Regression (3.1.0): a site installed with the old, doubled prices is corrected once;
+// a course the office repriced, or gave a list price of its own, is left alone.
+$rsh_posts = get_posts(
+	array(
+		'post_type'      => 'rsh_course',
+		'posts_per_page' => 3,
+		'orderby'        => 'menu_order',
+		'order'          => 'ASC',
+	)
+);
+update_post_meta( $rsh_posts[0]->ID, 'rsh_price', 480 );
+update_post_meta( $rsh_posts[1]->ID, 'rsh_price', 500 );
+update_post_meta( $rsh_posts[2]->ID, 'rsh_price', 480 );
+update_post_meta( $rsh_posts[2]->ID, 'rsh_original', 700 );
+update_option( 'rsh_installed', '3.0.2', false );
+rsh_upgrade();
+
+$rsh_after = array_map( static fn( $rsh_post ) => (int) get_post_meta( $rsh_post->ID, 'rsh_price', true ), $rsh_posts );
+
+if ( array( 240, 500, 480 ) !== $rsh_after || RSH_VERSION !== get_option( 'rsh_installed' ) ) {
+	fwrite( STDERR, 'price upgrade failed: ' . implode( ', ', $rsh_after ) . "\n" );
+	exit( 1 );
+}
+
+update_post_meta( $rsh_posts[1]->ID, 'rsh_price', 348 );
+update_post_meta( $rsh_posts[2]->ID, 'rsh_price', 240 );
+update_post_meta( $rsh_posts[2]->ID, 'rsh_original', 0 );
+rsh_flush_courses();
+echo "price upgrade from 3.0.2 verified\n";
+
 wp_publish_post( $rsh_landing );
 flush_rewrite_rules();
 

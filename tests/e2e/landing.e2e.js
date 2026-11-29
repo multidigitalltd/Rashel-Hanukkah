@@ -41,17 +41,17 @@ const COPY = [
 ];
 
 const COURSES = [
-	['פינגר פוד', '480 ₪', '960 ₪', '7xawlDTOCUSOSJYdwCPVmA'],
-	['בסיס הפטיסרי', '696 ₪', '1,392 ₪', 'OB6CCfcpW0M3qRmVSBqew'],
-	['קינוחי כוסות', '480 ₪', '960 ₪', 'CMWPNMFEO0SkbraGWgDokQ'],
-	['קינוחים מודרניים', '696 ₪', '1,392 ₪', 'djIOfupgWkapxZtCp5g6xg'],
-	['עיצוב קאפקייקס ועוגה בבצק סוכר', '696 ₪', '1,392 ₪', 'RkGvG4P84UeSHkEhIaitCw'],
-	['עוגיות רויאל אייסינג', '480 ₪', '960 ₪', 'Sv2oMRLKdEGVTX0Jbvdyw'],
-	['עיצוב פירות', '792 ₪', '1,584 ₪', 'reh7OMdL006XmM4r8ddXRg'],
-	['בניית קונספט, מיתוג ודפוס', '2,160 ₪', '4,320 ₪', 'pmxvkYShaUqAlo8DVejByg'],
-	['עיצוב ברים', '3,120 ₪', '6,240 ₪', 'N04tyKllp0qXlGVERwdrbw'],
-	['שזירת פרחים וסטיילינג לשולחן', '3,120 ₪', '6,240 ₪', 'AOtrYuAb4E2PSiZTz1sg'],
-	['עיצוב בלונים', '1,800 ₪', '3,600 ₪', 'TR7YSnjwIECDLZAdlPumdw']
+	['פינגר פוד', '240 ₪', '480 ₪', '7xawlDTOCUSOSJYdwCPVmA'],
+	['בסיס הפטיסרי', '348 ₪', '696 ₪', 'OB6CCfcpW0M3qRmVSBqew'],
+	['קינוחי כוסות', '240 ₪', '480 ₪', 'CMWPNMFEO0SkbraGWgDokQ'],
+	['קינוחים מודרניים', '348 ₪', '696 ₪', 'djIOfupgWkapxZtCp5g6xg'],
+	['עיצוב קאפקייקס ועוגה בבצק סוכר', '348 ₪', '696 ₪', 'RkGvG4P84UeSHkEhIaitCw'],
+	['עוגיות רויאל אייסינג', '240 ₪', '480 ₪', 'Sv2oMRLKdEGVTX0Jbvdyw'],
+	['עיצוב פירות', '396 ₪', '792 ₪', 'reh7OMdL006XmM4r8ddXRg'],
+	['בניית קונספט, מיתוג ודפוס', '1,080 ₪', '2,160 ₪', 'pmxvkYShaUqAlo8DVejByg'],
+	['עיצוב ברים', '1,560 ₪', '3,120 ₪', 'N04tyKllp0qXlGVERwdrbw'],
+	['שזירת פרחים וסטיילינג לשולחן', '1,560 ₪', '3,120 ₪', 'AOtrYuAb4E2PSiZTz1sg'],
+	['עיצוב בלונים', '900 ₪', '1,800 ₪', 'TR7YSnjwIECDLZAdlPumdw']
 ];
 
 /**
@@ -172,7 +172,7 @@ function postLead(request, fields) {
 	await opener.click();
 	const dialog = page.locator('dialog.rsh-syl[open]');
 	check('the syllabus opens as a modal dialog named after its course', (await dialog.count()) === 1 && (await dialog.locator('.rsh-syl__ttl').textContent()).trim() === 'פינגר פוד' && await page.evaluate(() => document.querySelector('dialog.rsh-syl[open]').matches(':modal')));
-	check('with its lessons, its bonus, its price and a way to pay', (await dialog.locator('.rsh-syl__item').count()) === 3 && (await dialog.locator('.rsh-syl__bonus').count()) === 1 && (await dialog.locator('.rsh-price').textContent()).trim() === '480 ₪' && (await dialog.locator('a.rsh-cta').getAttribute('href')) === PAY + '7xawlDTOCUSOSJYdwCPVmA');
+	check('with its lessons, its bonus, its price and a way to pay', (await dialog.locator('.rsh-syl__item').count()) === 3 && (await dialog.locator('.rsh-syl__bonus').count()) === 1 && (await dialog.locator('.rsh-price').textContent()).trim() === '240 ₪' && (await dialog.locator('a.rsh-cta').getAttribute('href')) === PAY + '7xawlDTOCUSOSJYdwCPVmA');
 	const dialogViolations = await axe(page);
 	check('axe finds no violations with the dialog open', dialogViolations.length === 0, JSON.stringify(dialogViolations));
 	await page.keyboard.press('Escape');
