@@ -86,7 +86,7 @@ function rsh_dashboard_faq() {
 function rsh_dashboard_save_faq( array $input ) {
 	$result = rsh_validate_faq( $input );
 
-	if ( rsh_faq() !== $result['values'] ) {
+	if ( rsh_faq() !== $result['values'] || ! is_array( get_option( 'rsh_faq', null ) ) ) {
 		update_option( 'rsh_faq', $result['values'], false );
 		rsh_audit( 'faq', 0, (string) count( $result['values'] ) );
 	}

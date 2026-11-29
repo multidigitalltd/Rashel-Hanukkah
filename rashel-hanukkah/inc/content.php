@@ -332,7 +332,7 @@ function rsh_content_schema() {
 				'faq_ttl' => array(
 					'label'   => __( 'כותרת', 'rashel-hanukkah' ),
 					'type'    => 'text',
-					'default' => 'שאלות ותשובות',
+					'default' => 'את שואלת, אנחנו עונות',
 					'help'    => __( 'השאלות והתשובות עצמן נערכות בלשונית "שאלות ותשובות".', 'rashel-hanukkah' ),
 				),
 			),

@@ -5,7 +5,9 @@
  * printed at all.
  *
  * Stored in the option "rsh_faq" as a list of question and answer pairs,
- * plain text only.
+ * plain text only. Until the office saves the list for the first time, the
+ * page shows the questions the client supplied (rsh_default_faq()); a saved
+ * list, even an empty one, replaces them.
  *
  * @package Rashel_Hanukkah
  */
@@ -18,15 +20,50 @@ if ( ! defined( 'ABSPATH' ) ) {
 const RSH_FAQ_MAX = 30;
 
 /**
- * The questions and answers, in order.
+ * The client's questions and answers, in their wording and order.
+ *
+ * @return list<array{q:string, a:string}>
+ */
+function rsh_default_faq() {
+	return array(
+		array(
+			'q' => 'אין לי ניסיון בתחום. הקורסים מתאימים גם לי?',
+			'a' => "בהחלט. הקורסים בנויים שלב אחרי שלב, מהיסוד.\nאם יש לך אהבה לתחום וקצת סבלנות – הקורסים שלנו בדיוק בשבילך.\nבשיחת ייעוץ נשמח לעזור לך למצוא הקורס שמתאים לך ביותר.",
+		),
+		array(
+			'q' => 'לכמה זמן הקורס פתוח לצפייה?',
+			'a' => 'למשך שנתיים. יש לך זמן ללמוד, ליישם ולחזור לשיעורים גם כשתרצי לרענן את הידע בכל זמן שתרצי.',
+		),
+		array(
+			'q' => 'מה מקבלים בכל קורס?',
+			'a' => "שיעורים מצולמים עם הדגמות, טכניקות והסברים מעשיים בתחום שבחרת.\nבקורסי הקולינריה תקבלי גם מתכונים, ולכל קורס מצורפים הבונוסים המפורטים בתוכנית שלו.",
+		),
+		array(
+			'q' => 'אפשר לשלם בתשלומים?',
+			'a' => 'כן, אפשר לפרוס את התשלום לעד 12 תשלומים',
+		),
+		array(
+			'q' => 'איך אדע איזה קורס הכי מתאים לי?',
+			'a' => "הצוות שלנו כאן בדיוק בשביל זה ואת מקבלת מאיתנו במתנה שיחת ייעוץ וההתאמה עם יועצת לימודים.\nהשאירי פרטים בטופס שבהמשך או התקשרי ל־054-9420423",
+		),
+		array(
+			'q' => 'אפשר להפוך את מה שאלמד למקור הכנסה?',
+			'a' => 'הידע והטכניקות בקורס יכולים לשמש אותך גם בעבודה ובהזמנות ללקוחות. התרגול שלך הוא חלק מהדרך — ככל שתיישמי ותצברי ניסיון, תוכלי לבנות ביטחון ולהציע את התוצרים שלך למכירה',
+		),
+	);
+}
+
+/**
+ * The questions and answers, in order: the saved list, or the client's
+ * questions while nothing was saved yet.
  *
  * @return list<array{q:string, a:string}>
  */
 function rsh_faq() {
-	$stored = get_option( 'rsh_faq', array() );
+	$stored = get_option( 'rsh_faq', null );
 	$items  = array();
 
-	foreach ( is_array( $stored ) ? $stored : array() as $item ) {
+	foreach ( is_array( $stored ) ? $stored : rsh_default_faq() as $item ) {
 		if ( is_array( $item ) && is_string( $item['q'] ?? null ) && is_string( $item['a'] ?? null ) && '' !== $item['q'] && '' !== $item['a'] ) {
 			$items[] = array(
 				'q' => $item['q'],

@@ -270,8 +270,16 @@ async function frontHtml(browser) {
 	/* ---------------------------------------------------------------- */
 	console.log('\nQuestions and answers');
 	const FAQ = DASHBOARD + '&tab=faq';
-	check('with no questions the page has no such section', !(await frontHtml(browser)).includes('rsh-faq'));
+	const firstFaq = await frontHtml(browser);
+	check('before anything is saved, the page shows the client\'s six questions under their title', (firstFaq.match(/class="rsh-faq__item"/g) || []).length === 6 && firstFaq.includes('את שואלת, אנחנו עונות') && firstFaq.includes('אין לי ניסיון בתחום. הקורסים מתאימים גם לי?') && firstFaq.includes('אפשר להפוך את מה שאלמד למקור הכנסה?') && firstFaq.includes('השאירי פרטים בטופס שבהמשך או התקשרי ל־054-9420423'));
 	await page.goto(FAQ, { waitUntil: 'domcontentloaded' });
+	check('and the tab lists them for editing, with three empty rows after them', (await page.locator('.rsh-faq-row').count()) === 9 && (await page.inputValue('#rsh-faq-3-q')) === 'אפשר לשלם בתשלומים?');
+	for (let row = 0; row < 6; row++) {
+		await page.fill('#rsh-faq-' + row + '-q', '');
+		await page.fill('#rsh-faq-' + row + '-a', '');
+	}
+	await save(page);
+	check('emptying every row removes the section from the page, and it stays removed', !(await frontHtml(browser)).includes('rsh-faq__item') && (await page.locator('.rsh-faq-row').count()) === 3);
 	const faqViolations = (await axe(page)).filter((violation) => /rsh-/.test(violation.target));
 	check('the tab offers three empty rows, each field with a label, and axe finds no violations', (await page.locator('.rsh-faq-row').count()) === 3 && (await page.locator('.rsh-faq-row label').count()) === 9 && faqViolations.length === 0, JSON.stringify(faqViolations));
 	await page.fill('#rsh-faq-0-q', 'איך נראה הקורס?');
