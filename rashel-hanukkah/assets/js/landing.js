@@ -12,7 +12,9 @@
  * accessibility toolbar asked for reduced motion, and the toolbar's "stop
  * animations" removes it on the spot.
  *
- * Expects window.rshLanding = { deadline } (Unix milliseconds).
+ * Expects window.rshLanding = { deadline, paySource }: the deadline in Unix
+ * milliseconds, and the name of the payment page's field for the visitor's
+ * source (empty when that is switched off).
  */
 (function () {
 	'use strict';
@@ -359,6 +361,56 @@
 			root.style.overflow = '';
 		});
 	});
+
+	/* ------------------------------------------------------------------ */
+	/* Where the buyer came from                                           */
+	/* ------------------------------------------------------------------ */
+
+	// Payment happens on Cardcom's page, away from this site. To know later
+	// where each buyer came from, every payment link carries the visitor's
+	// source in the field Cardcom was set up to keep with the transaction:
+	// "source / medium / campaign" from the ad's link (utm_*), kept for the
+	// session; otherwise the site that sent her; otherwise "direct".
+	(function paySource() {
+		var field = config.paySource;
+		if (!field) {
+			return;
+		}
+
+		var value = '';
+		try {
+			var params = new URLSearchParams(window.location.search);
+			var parts = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (key) {
+				return (params.get(key) || '').slice(0, 60);
+			});
+			if (parts.join('')) {
+				window.sessionStorage.setItem('rsh_utm', parts.join(' / '));
+			}
+			value = (window.sessionStorage.getItem('rsh_utm') || '').split(' / ').filter(Boolean).join(' / ');
+
+			if (!value) {
+				var from = document.referrer ? new URL(document.referrer).hostname : '';
+				if (from && from !== window.location.hostname) {
+					window.sessionStorage.setItem('rsh_ref', from);
+				}
+				value = window.sessionStorage.getItem('rsh_ref') || 'direct';
+			}
+		} catch (e) {
+			value = value || 'direct';
+		}
+
+		value = value.replace(/[^\p{L}\p{N} _.\/-]/gu, '').slice(0, 100);
+
+		each('a[data-rsh-pay]', function (link) {
+			try {
+				var url = new URL(link.href);
+				url.searchParams.set(field, value);
+				link.href = url.toString();
+			} catch (e) {
+				// A link that is not a full address is left as it is.
+			}
+		});
+	})();
 
 	/* ------------------------------------------------------------------ */
 	/* Graduates' work: "show more"                                        */

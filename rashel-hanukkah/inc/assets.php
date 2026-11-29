@@ -128,10 +128,15 @@ function rsh_enqueue_assets() {
 		rsh_enqueue_script( 'rsh-forms', 'assets/js/forms.js' );
 	}
 
-	// The deadline is public; it is the same number for every visitor, so the page stays cacheable.
+	// Both values are public and the same for every visitor, so the page stays cacheable.
 	wp_add_inline_script(
 		'rsh-landing',
-		'window.rshLanding=' . wp_json_encode( array( 'deadline' => rsh_deadline() * 1000 ) ) . ';',
+		'window.rshLanding=' . wp_json_encode(
+			array(
+				'deadline'  => rsh_deadline() * 1000,
+				'paySource' => (string) rsh_setting( 'pay_source' ),
+			)
+		) . ';',
 		'before'
 	);
 

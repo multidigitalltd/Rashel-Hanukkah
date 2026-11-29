@@ -301,6 +301,20 @@ function rsh_dashboard_settings() {
 			__( 'מוצג בסקשן ההטבות ובכל כרטיס קורס. אותיות לטיניות, ספרות ומקף בלבד. שדה ריק מסתיר את הקופון מהעמוד.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row(
+			'rsh-pay_source',
+			__( 'מעקב אחרי מקור הרכישה', 'rashel-hanukkah' ),
+			rsh_dashboard_input(
+				'pay_source',
+				(string) rsh_setting( 'pay_source' ),
+				array(
+					'class'     => 'regular-text',
+					'dir'       => 'ltr',
+					'maxlength' => '60',
+				)
+			),
+			__( 'שם השדה שעמוד התשלום של קארדקום מקבל בקישור ושומר עם העסקה (את השם מקבלים מקארדקום). כשהשדה מלא, כל כפתור תשלום מעביר לקארדקום מאיפה הגולשת הגיעה: מקור / מדיום / קמפיין מהקישור הפרסומי (utm), ואם אין, האתר המפנה או direct. שדה ריק מכבה את המעקב.', 'rashel-hanukkah' )
+		);
+		rsh_dashboard_row(
 			'rsh-phone',
 			__( 'טלפון', 'rashel-hanukkah' ),
 			rsh_dashboard_input( 'phone', rsh_phone(), array( 'dir' => 'ltr' ) ),
@@ -575,6 +589,13 @@ function rsh_validate_settings( array $input ) {
 	$coupon = strtoupper( $text( 'coupon' ) );
 	if ( '' === $coupon || 1 === preg_match( '/^[A-Z0-9-]{2,20}$/', $coupon ) ) {
 		$values['coupon'] = $coupon;
+	} else {
+		$refused = true;
+	}
+
+	$source = $text( 'pay_source' );
+	if ( '' === $source || 1 === preg_match( '/^[A-Za-z0-9_.\-\[\]]{1,60}$/', $source ) ) {
+		$values['pay_source'] = $source;
 	} else {
 		$refused = true;
 	}

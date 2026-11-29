@@ -36,6 +36,8 @@ function rsh_current_url() {
 
 /**
  * The pill that sends the visitor to the course menu or to a payment page.
+ * A payment link ("external") is marked data-rsh-pay, so landing.js can add
+ * the visitor's source to it when that is switched on.
  *
  * @param array{href?:string, variant?:string, pulse?:bool, external?:bool, context?:string, class?:string, arrow?:string, style?:string} $args Options.
  * @return void
@@ -57,7 +59,7 @@ function rsh_cta( array $args = array() ) {
 
 	$classes = trim( 'rsh-cta rsh-cta--' . $args['variant'] . ( $args['pulse'] ? ' rsh-pulse' : '' ) . ' ' . $args['class'] );
 	?>
-	<a class="<?php echo esc_attr( $classes ); ?>" href="<?php echo esc_url( $args['href'] ); ?>"<?php echo '' === $args['style'] ? '' : ' style="' . esc_attr( $args['style'] ) . '"'; ?><?php echo $args['external'] ? ' target="_blank" rel="noopener"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed literal. ?>>
+	<a class="<?php echo esc_attr( $classes ); ?>" href="<?php echo esc_url( $args['href'] ); ?>"<?php echo '' === $args['style'] ? '' : ' style="' . esc_attr( $args['style'] ) . '"'; ?><?php echo $args['external'] ? ' target="_blank" rel="noopener" data-rsh-pay' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed literal. ?>>
 		<span class="rsh-cta__t"><?php rsh_the_text( 'cta' ); ?></span>
 		<?php if ( '' !== $args['context'] ) : ?>
 			<span class="rsh-sr-only"> — <?php echo esc_html( $args['context'] ); ?></span>

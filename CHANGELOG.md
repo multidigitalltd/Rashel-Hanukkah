@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.2.0: 2026-11-29
+
+### Added
+
+- Tracking where each buyer came from. Payment happens on Cardcom's page, so the landing page can add the visitor's source to every payment link, in the field Cardcom keeps with the transaction. The field's name is a dashboard setting; empty switches it off. The source is "source / medium / campaign" from the ad's link (`utm_*`, kept for the browser session), otherwise the referring site, otherwise `direct`.
+
 ## 3.1.0: 2026-11-29
 
 ### Fixed

@@ -235,6 +235,42 @@ async function frontHtml(browser) {
 	check('the list of pages marks which page is the landing page', (await page.locator('#post-' + landingId + ' .post-state', { hasText: 'דף הנחיתה של חנוכה' }).count()) === 1);
 
 	/* ---------------------------------------------------------------- */
+	console.log('\nWhere the buyer came from');
+	const payHrefs = async (address, referer) => {
+		const fresh = await browser.newContext();
+		const tab = await fresh.newPage();
+		await tab.goto(address, { waitUntil: 'load', referer: referer });
+		const hrefs = await tab.locator('a[data-rsh-pay]').evaluateAll((links) => links.map((link) => link.href));
+		await fresh.close();
+		return hrefs;
+	};
+	const plainLinks = await payHrefs(LANDING + '?utm_source=facebook&utm_medium=cpc&utm_campaign=hanukkah');
+	check('until a field name is set, payment links carry nothing extra', plainLinks.length >= 11 && plainLinks.every((href) => !href.includes('?')), plainLinks[0]);
+	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+	await page.fill('#rsh-pay_source', 'bad name&x=1');
+	await save(page);
+	check('a field name with anything but letters, digits and . _ - [ ] is refused', (await page.locator('.notice-warning').count()) === 1 && (await page.inputValue('#rsh-pay_source')) === '');
+	await page.fill('#rsh-pay_source', 'ReturnValue');
+	await save(page);
+	const tagged = await payHrefs(LANDING + '?utm_source=facebook&utm_medium=cpc&utm_campaign=' + encodeURIComponent('חנוכה <b>'));
+	const sources = tagged.map((href) => new URL(href).searchParams.get('ReturnValue'));
+	check('every payment link then carries the ad\'s source, medium and campaign, as plain text', sources.length >= 11 && sources.every((value) => value === 'facebook / cpc / חנוכה b'), sources[0]);
+	check('and still points at the same payment page', tagged.every((href, n) => href.split('?')[0] === plainLinks[n]));
+	const referred = (await payHrefs(LANDING, 'https://www.google.com/')).map((href) => new URL(href).searchParams.get('ReturnValue'));
+	check('without an ad link, the site that sent the visitor is named', referred[0] === 'www.google.com', referred[0]);
+	const typed = (await payHrefs(LANDING)).map((href) => new URL(href).searchParams.get('ReturnValue'));
+	check('and a visitor who typed the address is "direct"', typed[0] === 'direct', typed[0]);
+	const sameSession = await browser.newContext();
+	const keeper = await sameSession.newPage();
+	await keeper.goto(LANDING + '?utm_source=instagram', { waitUntil: 'load' });
+	await keeper.goto(LANDING, { waitUntil: 'load' });
+	check('the source is kept for the rest of the browser session', new URL(await keeper.locator('a[data-rsh-pay]').first().getAttribute('href')).searchParams.get('ReturnValue') === 'instagram');
+	await sameSession.close();
+	await page.fill('#rsh-pay_source', '');
+	await save(page);
+	check('emptying the field switches it off', (await payHrefs(LANDING + '?utm_source=facebook')).every((href) => !href.includes('?')));
+
+	/* ---------------------------------------------------------------- */
 	console.log('\nQuestions and answers');
 	const FAQ = DASHBOARD + '&tab=faq';
 	check('with no questions the page has no such section', !(await frontHtml(browser)).includes('rsh-faq'));
