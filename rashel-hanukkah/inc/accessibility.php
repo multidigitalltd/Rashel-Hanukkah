@@ -109,6 +109,10 @@ function rsh_a11y_url() {
  * @return void
  */
 function rsh_a11y_boot_script() {
+	if ( ! rsh_is_landing() ) {
+		return;
+	}
+
 	$js = '(function(){var r=document.documentElement,m=true;r.classList.add("rsh-js");'
 		. 'try{var s=localStorage.getItem("rshA11y");if(s){var p=JSON.parse(s);'
 		. 'if(p.scale){r.style.setProperty("--rsh-a11y-scale",p.scale);}'
@@ -122,7 +126,7 @@ function rsh_a11y_boot_script() {
 add_action( 'wp_head', 'rsh_a11y_boot_script', 2 );
 
 /**
- * Render the toolbar. Called from footer.php.
+ * Render the toolbar. Called from the landing document.
  *
  * @return void
  */

@@ -131,28 +131,6 @@ a { color: inherit; }
 .rsh-cta--shadow { box-shadow: 0 14px 30px rgba(125, 74, 87, .22); }
 
 /* ============================================================
-   5. INNER PAGES (legal pages, 404)
-   ============================================================ */
-.rsh-header { background: var(--rsh-mauve); }
-.rsh-header__in { display: flex; align-items: center; padding-block: 20px; }
-.rsh-header__brand { display: inline-flex; }
-
-.rsh-page { padding-block: 72px 96px; max-width: 860px; }
-.rsh-page__title { font-family: var(--rsh-font-head); font-weight: 400; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.1; color: var(--rsh-mauve-deep); margin-bottom: 32px; }
-.rsh-page .rsh-cta { margin-top: 24px; }
-
-.rsh-prose { font-size: 1.125rem; line-height: 1.75; color: var(--rsh-text); }
-.rsh-prose > * + * { margin-top: 1.1em; }
-.rsh-prose h2 { font-family: var(--rsh-font-body); font-weight: 900; font-size: 1.625rem; line-height: 1.25; color: var(--rsh-ink); margin-top: 1.8em; }
-.rsh-prose h3 { font-size: 1.25rem; font-weight: 700; color: var(--rsh-ink); margin-top: 1.5em; }
-.rsh-prose a { color: var(--rsh-mauve-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.rsh-prose a:hover { color: var(--rsh-ink); }
-.rsh-prose ul, .rsh-prose ol { padding-inline-start: 1.4em; }
-.rsh-prose ul { list-style: disc; }
-.rsh-prose ol { list-style: decimal; }
-.rsh-entry + .rsh-entry { margin-top: 2em; padding-top: 2em; border-top: 1px solid var(--rsh-sand-line); }
-
-/* ============================================================
    6. FOOTER
    ============================================================ */
 .rsh-footer { background: var(--rsh-white); color: var(--rsh-mustard); font-size: .9375rem; padding-bottom: var(--rsh-bar-space); }

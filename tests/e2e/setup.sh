@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# Build a throwaway WordPress on SQLite with the theme activated, and serve it
+# Build a throwaway WordPress on SQLite that stands in for the client's site
+# (its own theme, a page builder, an accessibility toolbar, analytics), with
+# the plugin activated and its landing page published, and serve it
 # on 127.0.0.1:8089 for the end-to-end scripts.
 #
 # Usage: bash tests/e2e/setup.sh <work-dir>
@@ -44,7 +46,9 @@ sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$wp/wp-content/plugins/sqlite-data
 	-e "s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" \
 	"$wp/wp-content/plugins/sqlite-database-integration/db.copy" > "$wp/wp-content/db.php"
 
-ln -s "$repo/rashel-hanukkah" "$wp/wp-content/themes/rashel-hanukkah"
+ln -s "$repo/rashel-hanukkah" "$wp/wp-content/plugins/rashel-hanukkah"
+cp -r "$here/fixtures/host-theme" "$wp/wp-content/themes/host-theme"
+cp -r "$here/fixtures/plugins/." "$wp/wp-content/plugins/"
 
 salts="$(php -r 'foreach (array("AUTH_KEY","SECURE_AUTH_KEY","LOGGED_IN_KEY","NONCE_KEY","AUTH_SALT","SECURE_AUTH_SALT","LOGGED_IN_SALT","NONCE_SALT") as $k) { echo "define( \"$k\", \"" . bin2hex( random_bytes( 32 ) ) . "\" );\n"; }')"
 
@@ -117,7 +121,7 @@ add_filter( 'pre_site_transient_update_themes', '__return_null' );
 NOUPDATES
 
 php "$here/install.php" "$wp" core
-php "$here/install.php" "$wp" theme
+php "$here/install.php" "$wp" plugin
 
 if [ -f "$work/server.pid" ] && kill -0 "$(cat "$work/server.pid")" 2>/dev/null; then
 	kill "$(cat "$work/server.pid")" || true

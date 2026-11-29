@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$rsh_policy = (string) get_privacy_policy_url();
+$rsh_policy = rsh_privacy_url();
 ?>
 <section class="rsh-privacy" role="dialog" aria-modal="false" aria-labelledby="rsh-privacy-title" aria-describedby="rsh-privacy-text" tabindex="-1" data-rsh-privacy="<?php echo esc_attr( rsh_privacy_version() ); ?>" hidden>
 	<div class="rsh-privacy__in">

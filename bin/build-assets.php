@@ -2,13 +2,13 @@
 /**
  * Asset minifier.
  *
- * Generates the production CSS and JS from the authoring sources, so the theme
+ * Generates the production CSS and JS from the authoring sources, so the plugin
  * ships minified files without keeping two copies of anything by hand.
  *
  * Usage:  php bin/build-assets.php
  *
- * Every assets/css/*.css and assets/js/*.js of the theme gets a .min sibling.
- * The theme falls back to the sources automatically when SCRIPT_DEBUG is on or
+ * Every assets/css/*.css and assets/js/*.js of the plugin gets a .min sibling.
+ * The plugin falls back to the sources automatically when SCRIPT_DEBUG is on or
  * when a minified file is missing, so the build is never a hard requirement.
  * CI rebuilds and fails when the committed .min files are out of date.
  *
@@ -17,7 +17,7 @@
 
 declare( strict_types = 1 );
 
-$rsh_theme = dirname( __DIR__ ) . '/rashel-hanukkah';
+$rsh_plugin = dirname( __DIR__ ) . '/rashel-hanukkah';
 
 /**
  * Strip comments and collapse whitespace in CSS.
@@ -73,7 +73,7 @@ function rsh_minify_js( string $js ): string {
 $rsh_jobs = array();
 
 foreach ( array( 'css', 'js' ) as $rsh_type ) {
-	$rsh_sources = glob( $rsh_theme . '/assets/' . $rsh_type . '/*.' . $rsh_type );
+	$rsh_sources = glob( $rsh_plugin . '/assets/' . $rsh_type . '/*.' . $rsh_type );
 
 	foreach ( false === $rsh_sources ? array() : $rsh_sources as $rsh_source ) {
 		if ( str_ends_with( $rsh_source, '.min.' . $rsh_type ) ) {
@@ -126,7 +126,7 @@ foreach ( $rsh_bundles as $rsh_type => $rsh_parts ) {
 	$rsh_bundle = '';
 
 	foreach ( $rsh_parts as $rsh_part ) {
-		$rsh_code = file_get_contents( $rsh_theme . '/assets/' . $rsh_type . '/' . $rsh_part . '.min.' . $rsh_type );
+		$rsh_code = file_get_contents( $rsh_plugin . '/assets/' . $rsh_type . '/' . $rsh_part . '.min.' . $rsh_type );
 
 		if ( false === $rsh_code ) {
 			fwrite( STDERR, "cannot read {$rsh_part}.min.{$rsh_type} for the bundle\n" );
@@ -139,7 +139,7 @@ foreach ( $rsh_bundles as $rsh_type => $rsh_parts ) {
 
 	$rsh_name = 'landing-bundle.min.' . $rsh_type;
 
-	if ( false === file_put_contents( $rsh_theme . '/assets/' . $rsh_type . '/' . $rsh_name, $rsh_bundle ) ) {
+	if ( false === file_put_contents( $rsh_plugin . '/assets/' . $rsh_type . '/' . $rsh_name, $rsh_bundle ) ) {
 		fwrite( STDERR, "cannot write {$rsh_name}\n" );
 		$rsh_failed = true;
 	}

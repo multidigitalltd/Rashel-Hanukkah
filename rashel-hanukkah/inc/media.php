@@ -4,7 +4,7 @@
  * from the dashboard, and two galleries (testimonials, graduates' work) are
  * ordered lists of media-library items.
  *
- * A slot that was not replaced shows the file shipped with the theme. The
+ * A slot that was not replaced shows the file shipped with the plugin. The
  * choices live in the option "rsh_media" as attachment IDs; an ID that no
  * longer points at a usable attachment is ignored when the page renders.
  *

@@ -4,7 +4,7 @@
  *
  * Rules this file exists to enforce (Multi Digital standard 9.3, 16.5):
  * - Nothing loads on a page that does not need it.
- * - No third-party host: fonts, images and video are shipped with the theme.
+ * - No third-party host: fonts, images and video are shipped with the plugin.
  * - Minified files are served in production, sources when SCRIPT_DEBUG is on.
  * - Scripts are deferred; the stylesheets are the only render-blocking resources.
  *
@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The file to serve for an asset: the minified build, or the source when
  * SCRIPT_DEBUG is on or the build is missing.
  *
- * @param string $relative Source file, relative to the theme (assets/css/main.css).
- * @return string Path relative to the theme.
+ * @param string $relative Source file, relative to the plugin (assets/css/main.css).
+ * @return string Path relative to the plugin.
  */
 function rsh_asset_file( $relative ) {
 	$min   = (string) preg_replace( '/\.(css|js)$/', '.min.$1', $relative );
@@ -30,11 +30,11 @@ function rsh_asset_file( $relative ) {
 }
 
 /**
- * Version for an asset's URL: the theme version and a short hash of the file,
+ * Version for an asset's URL: the plugin version and a short hash of the file,
  * so a changed file gets a new URL and no browser, page cache or CDN keeps
  * serving the old one after an update.
  *
- * @param string $relative File relative to the theme, as returned by rsh_asset_file().
+ * @param string $relative File relative to the plugin, as returned by rsh_asset_file().
  * @return string
  */
 function rsh_asset_version( $relative ) {
@@ -49,10 +49,10 @@ function rsh_asset_version( $relative ) {
 }
 
 /**
- * Enqueue one of the theme's stylesheets.
+ * Enqueue one of the plugin's stylesheets.
  *
  * @param non-empty-string $handle   Handle.
- * @param string           $relative Source file relative to the theme.
+ * @param string           $relative Source file relative to the plugin.
  * @param string[]         $deps     Dependencies.
  * @return void
  */
@@ -63,10 +63,10 @@ function rsh_enqueue_style( $handle, $relative, array $deps = array() ) {
 }
 
 /**
- * Enqueue one of the theme's scripts: in the footer, deferred.
+ * Enqueue one of the plugin's scripts: in the footer, deferred.
  *
  * @param non-empty-string $handle   Handle.
- * @param string           $relative Source file relative to the theme.
+ * @param string           $relative Source file relative to the plugin.
  * @return void
  */
 function rsh_enqueue_script( $handle, $relative ) {
@@ -85,26 +85,16 @@ function rsh_enqueue_script( $handle, $relative ) {
 }
 
 /**
- * Does the current request render editor content that needs the block stylesheet?
- *
- * @return bool
- */
-function rsh_needs_block_styles() {
-	if ( ! is_singular() || rsh_is_landing() ) {
-		return false;
-	}
-
-	$post = get_queried_object();
-
-	return ( $post instanceof WP_Post ) && has_blocks( $post );
-}
-
-/**
- * Front-end styles and scripts.
+ * The landing page's styles and scripts. Nothing is loaded anywhere else on
+ * the site.
  *
  * @return void
  */
 function rsh_enqueue_assets() {
+	if ( ! rsh_is_landing() ) {
+		return;
+	}
+
 	/*
 	 * The landing page gets its four scripts as one built file and its two
 	 * stylesheets as another (two requests instead of six). Each script looks
@@ -114,7 +104,7 @@ function rsh_enqueue_assets() {
 	 */
 	$bundle  = 'assets/js/landing-bundle.min.js';
 	$styles  = 'assets/css/landing-bundle.min.css';
-	$bundled = rsh_is_landing() && ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && file_exists( RSH_DIR . '/' . $bundle ) && file_exists( RSH_DIR . '/' . $styles );
+	$bundled = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && file_exists( RSH_DIR . '/' . $bundle ) && file_exists( RSH_DIR . '/' . $styles );
 
 	if ( $bundled ) {
 		rsh_enqueue_style( 'rsh-main', $styles );
@@ -128,10 +118,6 @@ function rsh_enqueue_assets() {
 		}
 
 		rsh_enqueue_script( 'rsh-privacy', 'assets/js/privacy.js' );
-	}
-
-	if ( ! rsh_is_landing() ) {
-		return;
 	}
 
 	if ( $bundled ) {
@@ -184,12 +170,14 @@ add_action( 'wp_enqueue_scripts', 'rsh_enqueue_assets' );
  * @return void
  */
 function rsh_preload_fonts() {
-	$fonts = rsh_is_landing()
-		? array(
-			'oscar-regular.woff2' => 'font/woff2',
-			'afek-black.woff2'    => 'font/woff2',
-		)
-		: array( 'afek-regular.woff2' => 'font/woff2' );
+	if ( ! rsh_is_landing() ) {
+		return;
+	}
+
+	$fonts = array(
+		'oscar-regular.woff2' => 'font/woff2',
+		'afek-black.woff2'    => 'font/woff2',
+	);
 
 	foreach ( $fonts as $font => $type ) {
 		printf(
@@ -202,27 +190,26 @@ function rsh_preload_fonts() {
 add_action( 'wp_head', 'rsh_preload_fonts', 1 );
 
 /**
- * Strip core output this theme does not use. Each removal is a real request or
- * a real payload the visitor would otherwise download for nothing.
+ * Strip, on the landing page, core output the page does not use. Each removal
+ * is a real request or a real payload the visitor would otherwise download
+ * for nothing. The rest of the site keeps all of it.
  *
  * @return void
  */
 function rsh_dequeue_unused() {
-	if ( is_admin() ) {
+	if ( ! rsh_is_landing() ) {
 		return;
 	}
 
 	// Emoji: a script plus an inline stylesheet, for a feature browsers ship.
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 	remove_action( 'wp_print_styles', 'print_emoji_styles' );
-	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 	wp_dequeue_style( 'wp-emoji-styles' );
-	add_filter( 'emoji_svg_url', '__return_false' );
 
-	// oEmbed discovery and the embed script: this site is not embedded elsewhere.
+	// oEmbed discovery and the embed script: the page embeds nothing.
 	remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 	remove_action( 'wp_head', 'wp_oembed_add_host_js' );
-	wp_deregister_script( 'wp-embed' );
+	wp_dequeue_script( 'wp-embed' );
 
 	// Header noise with no consumer here.
 	remove_action( 'wp_head', 'wp_generator' );
@@ -230,47 +217,25 @@ function rsh_dequeue_unused() {
 	remove_action( 'wp_head', 'wlwmanifest_link' );
 	remove_action( 'wp_head', 'wp_shortlink_wp_head' );
 
-	// Block CSS only where editor blocks are actually rendered.
-	if ( ! rsh_needs_block_styles() ) {
-		wp_dequeue_style( 'wp-block-library' );
-		wp_dequeue_style( 'wp-block-library-theme' );
-		wp_dequeue_style( 'classic-theme-styles' );
-	}
-
-	// The theme ships no theme.json and styles every element itself.
+	// The page renders no editor blocks and styles every element itself.
+	wp_dequeue_style( 'wp-block-library' );
+	wp_dequeue_style( 'wp-block-library-theme' );
+	wp_dequeue_style( 'classic-theme-styles' );
 	wp_dequeue_style( 'global-styles' );
+	remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
 }
 add_action( 'wp_enqueue_scripts', 'rsh_dequeue_unused', 100 );
 
 /**
- * Global styles are printed from their own hooks as well; drop those too.
- *
- * @return void
- */
-function rsh_drop_global_styles() {
-	if ( is_admin() ) {
-		return;
-	}
-
-	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
-	remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
-}
-add_action( 'wp', 'rsh_drop_global_styles' );
-
-// Load only the styles of the blocks a page renders, not the whole block library.
-add_filter( 'should_load_separate_core_block_assets', '__return_true' );
-
-/**
- * The design is right-to-left whatever the site locale is set to, so the
- * document direction and language are stated when the locale did not.
- *
- * Front end only: wp-admin renders through language_attributes() as well.
+ * The design is right-to-left whatever the site locale is set to, so on the
+ * landing page the document direction and language are stated when the locale
+ * did not.
  *
  * @param string $output Attribute string from language_attributes().
  * @return string
  */
 function rsh_force_rtl_attributes( $output ) {
-	if ( is_admin() ) {
+	if ( is_admin() || ! rsh_is_landing() ) {
 		return $output;
 	}
 
@@ -287,14 +252,14 @@ function rsh_force_rtl_attributes( $output ) {
 add_filter( 'language_attributes', 'rsh_force_rtl_attributes' );
 
 /**
- * Drop the s.w.org prefetch: nothing on the front end resolves that host.
+ * Drop the s.w.org prefetch on the landing page: nothing there resolves that host.
  *
  * @param string[] $urls          Resource hint URLs.
  * @param string   $relation_type Hint type.
  * @return string[]
  */
 function rsh_clean_resource_hints( $urls, $relation_type ) {
-	if ( 'dns-prefetch' === $relation_type ) {
+	if ( rsh_is_landing() && 'dns-prefetch' === $relation_type ) {
 		$urls = array_filter(
 			$urls,
 			static function ( $url ) {
@@ -308,7 +273,7 @@ function rsh_clean_resource_hints( $urls, $relation_type ) {
 add_filter( 'wp_resource_hints', 'rsh_clean_resource_hints', 10, 2 );
 
 /**
- * Admin styles for the theme's own screens only.
+ * Admin styles for the plugin's own screens only.
  *
  * @param string $hook Current admin page hook.
  * @return void

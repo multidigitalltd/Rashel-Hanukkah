@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Package the theme for upload.
+# Package the plugin for upload.
 #
 # Produces dist/rashel-hanukkah.zip, containing a single top-level folder named
-# "rashel-hanukkah": the theme slug WordPress will use as the directory name.
+# "rashel-hanukkah": the plugin slug WordPress will use as the directory name.
 #
 # Usage:  bash bin/build-zip.sh
 #
@@ -18,7 +18,7 @@ php "$root/bin/build-assets.php"
 
 cp -r "$root/rashel-hanukkah" "$stage/rashel-hanukkah"
 
-# Nothing that belongs to the repository rather than to the theme.
+# Nothing that belongs to the repository rather than to the plugin.
 find "$stage" \( -name '.DS_Store' -o -name 'Thumbs.db' -o -name '*.swp' \) -delete
 find "$stage" -name '.git*' -prune -exec rm -rf {} + 2>/dev/null || true
 
@@ -32,4 +32,4 @@ rm -f "$root/dist/rashel-hanukkah.zip"
 printf '\ndist/rashel-hanukkah.zip: %s files, %s\n' \
   "$(unzip -l "$root/dist/rashel-hanukkah.zip" | tail -1 | awk '{print $2}')" \
   "$(du -h "$root/dist/rashel-hanukkah.zip" | cut -f1)"
-printf 'Upload via: Appearance > Themes > Add New > Upload Theme\n'
+printf 'Upload via: Plugins > Add New > Upload Plugin\n'

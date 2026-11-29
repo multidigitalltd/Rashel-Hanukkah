@@ -481,7 +481,6 @@ html:not(.rsh-js) .rsh-card__syl { display: none; }
 .rsh-field__input[aria-invalid="true"] { border-color: var(--rsh-mauve-deep); border-width: 2px; }
 .rsh-field-error { display: block; margin-top: 6px; font-size: .9375rem; font-weight: 700; color: var(--rsh-mauve-deep); }
 .rsh-field-error::before { content: '! '; }
-.rsh-form__captcha { min-height: 65px; }
 
 .rsh-form__submit {
   margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 62px;

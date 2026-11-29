@@ -1,6 +1,6 @@
 <?php
 /**
- * Unit tests for the theme's pure logic (inc/logic.php).
+ * Unit tests for the plugin's pure logic (inc/logic.php).
  *
  * @package Rashel_Hanukkah
  */
@@ -324,24 +324,33 @@ final class LogicTest extends TestCase {
 	}
 
 	/**
-	 * A Turnstile token counts only for this form and this hostname.
+	 * The page builder and accessibility toolbars stay out of the landing page
+	 * until the administrator decides otherwise; other plugins stay in.
 	 */
-	public function test_turnstile_response_ok(): void {
-		$good = array(
-			'success'  => true,
-			'action'   => 'rsh_lead',
-			'hostname' => 'Example.co.il',
-		);
+	public function test_blocked_by_default(): void {
+		foreach ( array( 'elementor', 'elementor-pro', 'pojo-accessibility', 'wp-accessibility', 'userway-accessibility-widget', 'nagishli', 'a11y-toolbar' ) as $slug ) {
+			$this->assertTrue( rsh_blocked_by_default( $slug ), $slug );
+		}
 
-		$this->assertTrue( rsh_turnstile_response_ok( $good, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( array( 'success' => false ) + $good, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( array( 'success' => 'true' ) + $good, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( array( 'action' => 'login' ) + $good, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( array( 'hostname' => 'evil.test' ) + $good, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( array( 'success' => true ), 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( $good, 'rsh_lead', '' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( null, 'rsh_lead', 'example.co.il' ) );
-		$this->assertFalse( rsh_turnstile_response_ok( 'success', 'rsh_lead', 'example.co.il' ) );
+		foreach ( array( 'woocommerce', 'litespeed-cache', 'google-site-kit', 'essential-addons-for-elementor-lite', 'complianz-gdpr' ) as $slug ) {
+			$this->assertFalse( rsh_blocked_by_default( $slug ), $slug );
+		}
+	}
+
+	/**
+	 * A path is blocked only when it lies inside one of the folders: a folder
+	 * whose name merely starts the same is a different folder.
+	 */
+	public function test_path_blocked(): void {
+		$dirs = array( '/site/wp-content/themes/host/', '/site/wp-content/plugins/elementor/' );
+
+		$this->assertTrue( rsh_path_blocked( '/site/wp-content/themes/host/functions.php', $dirs ) );
+		$this->assertTrue( rsh_path_blocked( '/site/wp-content/plugins/elementor/includes/frontend.php', $dirs ) );
+		$this->assertFalse( rsh_path_blocked( '/site/wp-content/plugins/elementor-pro/plugin.php', $dirs ) );
+		$this->assertFalse( rsh_path_blocked( '/site/wp-content/themes/host-child/style.css', $dirs ) );
+		$this->assertFalse( rsh_path_blocked( '/site/wp-includes/default-filters.php', $dirs ) );
+		$this->assertFalse( rsh_path_blocked( '', $dirs ) );
+		$this->assertFalse( rsh_path_blocked( '/anything', array( '' ) ) );
 	}
 
 	/**

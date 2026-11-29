@@ -8,12 +8,12 @@
  */
 'use strict';
 
-const { BASE, chromium, check, axe, watch, signIn, acknowledgePrivacy, privacyVersion, finish } = require('./lib');
+const { BASE, LANDING, chromium, check, axe, watch, signIn, acknowledgePrivacy, privacyVersion, finish } = require('./lib');
 
 const ADMIN = BASE + '/wp-admin/';
 const DASHBOARD = ADMIN + 'admin.php?page=rsh-dashboard';
 const LEADS = ADMIN + 'edit.php?post_type=rsh_lead';
-const SECRET = 'e2e-turnstile-secret-0123456789';
+const SECRET = 'e2e-webhook-secret-0123456789';
 
 /**
  * Save the dashboard form on the current page and wait for the redirect.
@@ -32,7 +32,7 @@ async function save(page) {
  */
 async function frontHtml(browser) {
 	const context = await browser.newContext();
-	const html = await (await context.request.get(BASE + '/')).text();
+	const html = await (await context.request.get(LANDING)).text();
 	await context.close();
 	return html;
 }
@@ -100,20 +100,20 @@ async function frontHtml(browser) {
 	await page.fill('#rsh-webhook_url', '');
 	await page.check('input[name="rsh[webhook_secret_clear]"]');
 	await save(page);
-	await page.fill('#rsh-turnstile_secret', SECRET);
+	await page.fill('#rsh-webhook_secret', SECRET);
 	await page.fill('#rsh-webhook_url', 'http://insecure.example.test/hook');
 	await save(page);
 	const connections = await page.content();
-	check('a saved secret is never sent back to the browser', !connections.includes(SECRET) && (await page.inputValue('#rsh-turnstile_secret')) === '' && /מפתח שמור/.test(connections));
+	check('a saved secret is never sent back to the browser', !connections.includes(SECRET) && (await page.inputValue('#rsh-webhook_secret')) === '' && /מפתח שמור/.test(connections));
 	check('a webhook address that is not https is refused', (await page.locator('.notice-warning').count()) === 1 && (await page.inputValue('#rsh-webhook_url')) === '');
 	check('the front page does not carry the secret', !(await frontHtml(browser)).includes(SECRET));
-	await page.check('input[name="rsh[turnstile_secret_clear]"]');
+	await page.check('input[name="rsh[webhook_secret_clear]"]');
 	await save(page);
-	check('a saved secret can be cleared', /לא הוגדר/.test(await page.evaluate(() => document.getElementById('rsh-turnstile_secret').parentNode.textContent)));
+	check('a saved secret can be cleared', /לא הוגדר/.test(await page.evaluate(() => document.getElementById('rsh-webhook_secret').parentNode.textContent)));
 
 	await page.goto(DASHBOARD + '&tab=log', { waitUntil: 'domcontentloaded' });
 	const log = await page.textContent('.rsh-admin table');
-	check('the audit log names who changed which fields, without values', log.includes('e2e-admin') && log.includes('phone') && log.includes('cta') && log.includes('turnstile_secret: updated') && !log.includes(SECRET) && !log.includes('03-5550000'));
+	check('the audit log names who changed which fields, without values', log.includes('e2e-admin') && log.includes('phone') && log.includes('cta') && log.includes('webhook_secret: updated') && !log.includes(SECRET) && !log.includes('03-5550000'));
 
 	/* ---------------------------------------------------------------- */
 	console.log('\nCourses');
@@ -172,6 +172,67 @@ async function frontHtml(browser) {
 	check('an export without its nonce is refused, even for an administrator', forged.status() === 403);
 	const forgedSave = await context.request.post(ADMIN + 'admin-post.php', { form: { action: 'rsh_save', rsh_tab: 'settings', 'rsh[phone]': '03-6660000' } });
 	check('a settings save without its nonce is refused', forgedSave.status() === 403 && !(await frontHtml(browser)).includes('03-6660000'));
+
+	/* ---------------------------------------------------------------- */
+	console.log('\nThe page inside the site');
+	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+	check('the dashboard says where the landing page is live', (await page.locator('.rsh-admin .notice-info.inline a[href="' + LANDING + '"]').count()) === 1);
+	const landingId = Number(await page.inputValue('#rsh-landing_page'));
+	const ticked = await page.locator('input[name="rsh[blocked_plugins][]"]').evaluateAll((boxes) => boxes.filter((box) => box.checked).map((box) => box.value).sort().join());
+	check('the page builder and the other accessibility toolbar are kept out by default, analytics is not', ticked === 'elementor,pojo-accessibility', ticked);
+	check('the site\'s existing privacy page is used until another one is chosen', (await page.inputValue('#rsh-privacy_page')) === '0' && (await frontHtml(browser)).includes(BASE + '/privacy-policy/'));
+
+	await page.uncheck('input[name="rsh[blocked_plugins][]"][value="elementor"]');
+	await page.check('input[name="rsh[blocked_plugins][]"][value="site-analytics"]');
+	await save(page);
+	const reversed = await frontHtml(browser);
+	check('the choice is the administrator\'s: a plugin can be let in, and another kept out', /plugins\/elementor\/style\.css/.test(reversed) && /fake-elementor-widget/.test(reversed) && !/plugins\/site-analytics|fake-analytics/.test(reversed));
+	await page.check('input[name="rsh[blocked_plugins][]"][value="elementor"]');
+	await page.uncheck('input[name="rsh[blocked_plugins][]"][value="site-analytics"]');
+	await page.evaluate(() => {
+		const forged = document.createElement('input');
+		forged.type = 'hidden';
+		forged.name = 'rsh[blocked_plugins][]';
+		forged.value = '../../themes';
+		document.querySelector('.rsh-admin__form').appendChild(forged);
+	});
+	await save(page);
+	const restored = await frontHtml(browser);
+	check('and put back; a folder name that is not an active plugin is ignored', !/plugins\/elementor|fake-elementor/.test(restored) && /fake-analytics-widget/.test(restored) && (await page.locator('input[name="rsh[blocked_plugins][]"]:checked').count()) === 2);
+
+	const setStatus = (status) => page.evaluate(async ([id, value]) => {
+		const nonce = await (await fetch('/wp-admin/admin-ajax.php?action=rest-nonce', { credentials: 'same-origin' })).text();
+		const response = await fetch('/wp-json/wp/v2/pages/' + id, { method: 'POST', credentials: 'same-origin', headers: { 'X-WP-Nonce': nonce, 'Content-Type': 'application/json' }, body: JSON.stringify({ status: value }) });
+		return response.status;
+	}, [landingId, status]);
+	await setStatus('draft');
+	const hidden = await browser.newContext();
+	check('while the page is a draft, visitors get the site\'s 404, in the site\'s own theme', await (async () => {
+		const answer = await hidden.request.get(LANDING);
+		const body = await answer.text();
+		return answer.status() === 404 && !/rashel-hanukkah\/assets/.test(body);
+	})());
+	await hidden.close();
+	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+	check('and the dashboard says so, with a preview and a way to publish', (await page.locator('.rsh-admin .notice-warning.inline a').count()) === 2);
+	const preview = await page.goto(await page.getAttribute('.rsh-admin .notice-warning.inline a', 'href'), { waitUntil: 'domcontentloaded' });
+	check('the administrator can preview the draft as the landing page', preview.status() === 200 && (await page.locator('body.rsh-landing .rsh-open').count()) === 1);
+	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+	await setStatus('publish');
+
+	const aboutId = await page.locator('#rsh-landing_page option', { hasText: 'About the school' }).getAttribute('value');
+	await page.selectOption('#rsh-landing_page', aboutId);
+	await save(page);
+	const elsewhere = await browser.newContext();
+	const atAbout = await (await elsewhere.request.get(BASE + '/about/')).text();
+	const atOld = await (await elsewhere.request.get(LANDING)).text();
+	check('choosing another page moves the landing page there, and the old page goes back to the site', /class="[^"]*rsh-landing/.test(atAbout) && /host-theme-header/.test(atOld) && !/rsh-landing/.test(atOld));
+	await elsewhere.close();
+	await page.selectOption('#rsh-landing_page', String(landingId));
+	await save(page);
+	check('and back', /class="[^"]*rsh-landing/.test(await frontHtml(browser)));
+	await page.goto(ADMIN + 'edit.php?post_type=page', { waitUntil: 'domcontentloaded' });
+	check('the list of pages marks which page is the landing page', (await page.locator('#post-' + landingId + ' .post-state', { hasText: 'דף הנחיתה של חנוכה' }).count()) === 1);
 
 	/* ---------------------------------------------------------------- */
 	console.log('\nPhotos and galleries');
@@ -269,10 +330,12 @@ async function frontHtml(browser) {
 	const gallery = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	await acknowledgePrivacy(gallery, await privacyVersion(browser));
 	const wide = await gallery.newPage();
-	await wide.goto(BASE + '/', { waitUntil: 'load' });
+	await wide.goto(LANDING, { waitUntil: 'load' });
 	const visible = (target) => target.locator('.rsh-work').evaluateAll((items) => items.filter((item) => getComputedStyle(item).display !== 'none').length);
 	await wide.locator('.rsh-works').scrollIntoViewIfNeeded();
 	check('the section sits right after the testimonials, with nine photos and "show more"', await wide.evaluate(() => document.querySelector('.rsh-proof').nextElementSibling.classList.contains('rsh-works')) && (await visible(wide)) === 9 && (await wide.locator('[data-rsh-works-more]').isVisible()));
+	// The heading fades in when it enters the viewport; measure it once it has.
+	await wide.waitForTimeout(1200);
 	const galleryViolations = await axe(wide);
 	check('axe finds no violations with the gallery on the page', galleryViolations.length === 0, JSON.stringify(galleryViolations));
 	await wide.click('[data-rsh-works-more]');
@@ -290,7 +353,7 @@ async function frontHtml(browser) {
 
 	const plainGallery = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
 	const still = await plainGallery.newPage();
-	await still.goto(BASE + '/', { waitUntil: 'load' });
+	await still.goto(LANDING, { waitUntil: 'load' });
 	check('without JavaScript every photo is shown and there is no "show more"', (await still.locator('.rsh-work:visible').count()) === 11 && (await still.locator('[data-rsh-works-more]:visible').count()) === 0);
 	await plainGallery.close();
 	await context.close();

@@ -9,15 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-get_template_part( 'template-parts/sections/opening' );
-get_template_part( 'template-parts/sections/announce' );
-get_template_part( 'template-parts/sections/benefits' );
+rsh_part( 'sections/opening' );
+rsh_part( 'sections/announce' );
+rsh_part( 'sections/benefits' );
 rsh_ticker( 'left' );
-get_template_part( 'template-parts/sections/courses' );
-get_template_part( 'template-parts/sections/urgency' );
-get_template_part( 'template-parts/sections/gallery' );
-get_template_part( 'template-parts/sections/about' );
+rsh_part( 'sections/courses' );
+rsh_part( 'sections/urgency' );
+rsh_part( 'sections/gallery' );
+rsh_part( 'sections/about' );
 rsh_ticker( 'right' );
-get_template_part( 'template-parts/sections/testimonials' );
-get_template_part( 'template-parts/sections/works' );
-get_template_part( 'template-parts/sections/consult' );
+rsh_part( 'sections/testimonials' );
+rsh_part( 'sections/works' );
+rsh_part( 'sections/consult' );

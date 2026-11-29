@@ -168,18 +168,6 @@
 		}
 	}
 
-	/**
-	 * A Turnstile token is single-use: a resubmission needs a fresh one.
-	 *
-	 * @param {HTMLFormElement} form Form element.
-	 */
-	function resetCaptcha(form) {
-		var widget = form.querySelector('.cf-turnstile');
-		if (widget && window.turnstile && window.turnstile.reset) {
-			window.turnstile.reset(widget);
-		}
-	}
-
 	// Warm the nonce as soon as someone engages with the form, never on page load.
 	document.addEventListener('focusin', function warm(event) {
 		if (event.target.closest && event.target.closest('.rsh-lead-form')) {
@@ -252,12 +240,10 @@
 					nonce = null;
 					nonceRequest = null;
 					setBusy(false);
-					resetCaptcha(form);
 					showAlert(form, (result.data && result.data.message) || cfg.strings.error, true);
 				});
 		}).catch(function () {
 			setBusy(false);
-			resetCaptcha(form);
 			showAlert(form, cfg.strings.error, true);
 		});
 	});

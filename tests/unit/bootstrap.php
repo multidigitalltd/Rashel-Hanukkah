@@ -1,6 +1,6 @@
 <?php
 /**
- * Bootstrap for the unit tests: the theme's pure logic, with no WordPress.
+ * Bootstrap for the unit tests: the plugin's pure logic, with no WordPress.
  *
  * @package Rashel_Hanukkah
  */

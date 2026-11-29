@@ -1,6 +1,6 @@
 {
   "name": "multidigital/rashel-hanukkah",
-  "description": "RASHEL Digital School Hanukkah landing page: WordPress theme. Composer holds development tools only; nothing here ships to production.",
+  "description": "RASHEL Digital School Hanukkah landing page: WordPress plugin. Composer holds development tools only; nothing here ships to production.",
   "type": "project",
   "license": "GPL-2.0-or-later",
   "require": {

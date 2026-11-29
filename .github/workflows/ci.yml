@@ -102,7 +102,7 @@ jobs:
         working-directory: tests/e2e
         run: npm audit --audit-level=high
 
-      - name: Throwaway WordPress on SQLite with the theme activated
+      - name: Throwaway WordPress on SQLite as a host site with the plugin activated
         run: bash tests/e2e/setup.sh "$RUNNER_TEMP/e2e"
 
       - name: Visitor journey (copy, courses, form, privacy, accessibility)

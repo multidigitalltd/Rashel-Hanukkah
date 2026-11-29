@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $rsh_notice = rsh_lead_notice();
 $rsh_sent   = $rsh_notice && 'success' === $rsh_notice['status'];
-$rsh_policy = (string) get_privacy_policy_url();
+$rsh_policy = rsh_privacy_url();
 $rsh_fields = array(
 	'name'  => array(
 		'label'    => 'form_name',
@@ -104,10 +104,6 @@ $rsh_fields = array(
 						</div>
 					<?php endforeach; ?>
 				</div>
-
-				<?php if ( rsh_turnstile_enabled() ) : ?>
-					<div class="cf-turnstile rsh-form__captcha" data-sitekey="<?php echo esc_attr( rsh_turnstile_site_key() ); ?>" data-action="<?php echo esc_attr( RSH_TURNSTILE_ACTION ); ?>" data-theme="light" data-language="he"></div>
-				<?php endif; ?>
 
 				<button type="submit" class="rsh-form__submit">
 					<span data-rsh-submit-label><?php rsh_the_text( 'form_submit' ); ?></span>

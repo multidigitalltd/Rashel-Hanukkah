@@ -518,16 +518,6 @@ function rsh_lead_schedule() {
 }
 add_action( 'init', 'rsh_lead_schedule' );
 
-/**
- * Switching away from the theme removes its scheduled jobs.
- *
- * @return void
- */
-function rsh_lead_unschedule() {
-	wp_clear_scheduled_hook( 'rsh_lead_cleanup' );
-}
-add_action( 'switch_theme', 'rsh_lead_unschedule' );
-
 /*
  * Notification and external CRM, both retried (standard 15.2.6, 15.2.7)
  */

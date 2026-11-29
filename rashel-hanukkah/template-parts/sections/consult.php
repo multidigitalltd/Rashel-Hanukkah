@@ -41,7 +41,7 @@ $rsh_center = rsh_text_lines( 'circle_center' );
 				</p>
 			</div>
 
-			<?php get_template_part( 'template-parts/lead-form' ); ?>
+			<?php rsh_part( 'lead-form' ); ?>
 		</div>
 	</div>
 </section>

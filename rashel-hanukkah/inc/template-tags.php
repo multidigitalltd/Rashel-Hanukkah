@@ -13,19 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Is the current request the landing page? The site's front page, or any page
- * that uses the "דף נחיתה חנוכה" template.
+ * URL of a file shipped with the plugin.
  *
- * @return bool
- */
-function rsh_is_landing() {
-	return is_front_page() || is_page_template( 'page-templates/template-landing.php' );
-}
-
-/**
- * URL of a file shipped with the theme.
- *
- * @param string $relative Path relative to the theme root.
+ * @param string $relative Path relative to the plugin root.
  * @return string
  */
 function rsh_asset( $relative ) {
@@ -300,7 +290,7 @@ function rsh_marked_line( array $segments ) {
 }
 
 /**
- * A photo shipped with the theme, with explicit dimensions so it never shifts
+ * A photo shipped with the plugin, with explicit dimensions so it never shifts
  * the layout.
  *
  * @param string                          $file  Path under assets/img, without a leading slash.
@@ -334,7 +324,7 @@ function rsh_image( $file, $width, $height, array $attrs = array() ) {
 
 /**
  * A course's photo: the one chosen in the media library, otherwise the one
- * shipped with the theme, otherwise nothing.
+ * shipped with the plugin, otherwise nothing.
  *
  * @param array<string, mixed> $course Course from rsh_courses().
  * @param string               $alt    Alt text; empty for a decorative use.
@@ -347,7 +337,7 @@ function rsh_course_image( array $course, $alt = '' ) {
 	if ( $thumb ) {
 		echo wp_get_attachment_image(
 			$thumb,
-			'rsh-card',
+			'medium_large',
 			false,
 			array(
 				'alt'     => $alt,

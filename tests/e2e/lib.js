@@ -11,6 +11,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const BASE = process.env.RSH_E2E_URL || 'http://127.0.0.1:8089';
+// The landing page is one page of the host site, not its front page.
+const LANDING = BASE + '/hanukkah/';
 const work = process.argv[2];
 
 if (!work) {
@@ -106,7 +108,7 @@ async function acknowledgePrivacy(context, version) {
 async function privacyVersion(browser) {
 	const context = await browser.newContext();
 	const page = await context.newPage();
-	await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+	await page.goto(LANDING, { waitUntil: 'domcontentloaded' });
 	const version = await page.getAttribute('[data-rsh-privacy]', 'data-rsh-privacy');
 	await context.close();
 	return version || '1';
@@ -152,4 +154,4 @@ async function finish(browser) {
 	process.exit(failures.length ? 1 : 0);
 }
 
-module.exports = { BASE, work, chromium, check, axe, watch, acknowledgePrivacy, privacyVersion, signIn, mails, finish };
+module.exports = { BASE, LANDING, work, chromium, check, axe, watch, acknowledgePrivacy, privacyVersion, signIn, mails, finish };

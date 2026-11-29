@@ -49,7 +49,7 @@ function rsh_default_courses() {
 }
 
 /**
- * Slugs of the course photos shipped with the theme (assets/img/courses).
+ * Slugs of the course photos shipped with the plugin (assets/img/courses).
  *
  * @return string[]
  */
@@ -205,7 +205,6 @@ add_action( 'save_post_rsh_course', 'rsh_flush_courses' );
 add_action( 'deleted_post', 'rsh_flush_courses' );
 add_action( 'trashed_post', 'rsh_flush_courses' );
 add_action( 'untrashed_post', 'rsh_flush_courses' );
-add_action( 'switch_theme', 'rsh_flush_courses' );
 
 /*
  * Edit screen

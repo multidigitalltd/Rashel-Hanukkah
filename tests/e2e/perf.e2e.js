@@ -15,6 +15,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const BASE = process.env.RSH_E2E_URL || 'http://127.0.0.1:8089';
+const LANDING = BASE + '/hanukkah/';
 const work = process.argv[2];
 
 if (!work) {
@@ -42,7 +43,7 @@ const LIMITS = { 'largest-contentful-paint': 2500, 'cumulative-layout-shift': 0.
 
 	for (const device of ['mobile', 'desktop']) {
 		const result = await lighthouse(
-			BASE + '/',
+			LANDING,
 			{ port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] },
 			'desktop' === device ? desktopConfig : undefined
 		);

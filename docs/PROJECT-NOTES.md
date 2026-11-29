@@ -4,7 +4,7 @@
 
 ## What this project is
 
-The Hanukkah campaign landing page of RASHEL Digital School: one long right-to-left Hebrew page that sells short digital courses in culinary arts and event design at 50% off. The visitor picks a course and goes to that course's payment page at Cardcom, or leaves details for a consultation call. Delivered as a WordPress theme, `rashel-hanukkah/`.
+The Hanukkah campaign landing page of RASHEL Digital School: one long right-to-left Hebrew page that sells short digital courses in culinary arts and event design at 50% off. The visitor picks a course and goes to that course's payment page at Cardcom, or leaves details for a consultation call. Delivered as a WordPress plugin, `rashel-hanukkah/`, that adds this one page to the client's existing site (which runs its own theme and Elementor) and leaves the rest of the site alone.
 
 ## Risk level
 
@@ -38,8 +38,10 @@ The end-to-end scripts build on each other and share one rate-limit window: run 
 
 ## Architecture
 
-- `rashel-hanukkah/functions.php` loads one file per responsibility from `inc/`. Templates only print.
-  - `inc/logic.php`: pure functions with no WordPress calls (prices, countdown, marked-up copy, CSV cells, Turnstile answer, sealing, webhook signature). Unit-tested on their own.
+- `rashel-hanukkah/rashel-hanukkah.php` loads one file per responsibility from `inc/`. Templates only print.
+  - `inc/page.php`: which page of the site is the landing page (setting `landing_page`), and the `template_include` filter that renders it with `templates/landing-document.php`, a whole document of its own. `rsh_is_landing()` is the gate every front-end hook checks first.
+  - `inc/isolation.php`: on the landing page only, unhooks the callbacks and drops the stylesheets and scripts that come from the active theme, from Elementor and from the plugins ticked in the dashboard (option `rsh_blocked_plugins`). Decided by the folder the code or file lives in.
+  - `inc/logic.php`: pure functions with no WordPress calls (prices, countdown, marked-up copy, CSV cells, folder matching for the isolation, sealing, webhook signature). Unit-tested on their own.
   - `inc/content.php`: every sentence of the page, declared once with the design's wording as the default. `rsh_text( $key )` returns the dashboard override or the default. Overrides live in the option `rsh_content`.
   - `inc/settings.php`: plain settings (`rsh_settings`) and sealed secrets (`rsh_secrets`, never autoloaded). The sealing key is `RSH_KEY` from `wp-config.php`, or derived from the site salts. A `wp-config.php` constant always wins and locks the field.
   - `inc/courses.php`: post type `rsh_course`. The whole list is one query, cached in the transient `rsh_courses` until a course changes. Payment links are kept only on allowed hosts (`RSH_PAY_HOSTS`, filter `rsh_pay_hosts`).
@@ -49,7 +51,7 @@ The end-to-end scripts build on each other and share one rate-limit window: run 
   - `inc/dashboard.php` (admin only): the "ראשל חנוכה" screen. One save handler, `admin_post_rsh_save`.
   - `inc/audit.php`: one log for settings, copy and leads, in the option `rsh_audit`.
   - `inc/course-data.php`: the eleven default courses with their syllabus, as plain data.
-  - `inc/install.php`: runs once on activation: the eleven courses and the three mandatory pages. `rsh_upgrade()` migrates stored data between versions (option `rsh_installed`).
+  - `inc/install.php`: activation (the eleven courses, and a draft page for the landing page), deactivation (scheduled jobs removed, data kept). `rsh_upgrade()` migrates stored data between versions (option `rsh_installed`).
 - Front end: `assets/css/main.css` on every page; `landing.css`, `landing.js` and `forms.js` only where the landing page renders (`rsh_is_landing()`). No inline styles apart from per-word animation delays.
 - Motion is opt-in. An inline script in `<head>` adds `rsh-js` to `<html>`, and `rsh-motion` only when neither the system nor the accessibility toolbar asked for reduced motion. Every animated rule sits under `.rsh-motion`; without it the page is static and complete.
 - Scheduled jobs (WP-Cron): `rsh_lead_cleanup` daily; `rsh_lead_notify_retry` and `rsh_lead_webhook` as single events.
@@ -58,9 +60,12 @@ The end-to-end scripts build on each other and share one rate-limit window: run 
 
 - Production: not deployed yet. Upload `dist/rashel-hanukkah.zip` and activate.
 - Staging: required before production (section 10.4). Not set up yet.
-- Local: `tests/e2e/setup.sh`, or any WordPress with the theme folder linked in.
+- Local: `tests/e2e/setup.sh` builds a host site (its own theme, fixture plugins standing in for Elementor, an accessibility toolbar and analytics) with the plugin active.
 
 ## Notes for AI agents
+
+- The plugin is a guest on someone else's site. Every front-end hook starts with `rsh_is_landing()`; nothing may be enqueued, printed, filtered or sent outside the landing page. No site-wide hardening, no image sizes, no theme supports. `tests/e2e/landing.e2e.js` checks that other pages carry nothing of the plugin.
+- There is no Turnstile (owner's decision, exception 4). Do not add it back without a new decision.
 
 - The Hebrew copy is the client's approved wording. Change defaults in `inc/content.php` only when the client asks; `tests/e2e/landing.e2e.js` fails when a sentence of the design is missing.
 - Releases: bump `Version` in `style.css` and `RSH_VERSION` in `functions.php` together, and add a `CHANGELOG.md` entry.

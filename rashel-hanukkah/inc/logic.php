@@ -4,7 +4,7 @@
  *
  * Everything here is unit-tested on its own (tests/unit) and is the only place
  * where the rules for prices, the countdown, marked-up copy, CSV cells, the
- * Turnstile answer and secret sealing live.
+ * folder matching and secret sealing live.
  *
  * @package Rashel_Hanukkah
  */
@@ -305,22 +305,36 @@ function rsh_clean_utm( string $value ): string {
 }
 
 /**
- * Does a Siteverify answer accept the token for this form and this site?
+ * Is a plugin kept out of the landing page until the administrator decides
+ * otherwise? The page builder, whose markup and styles the page does not use,
+ * and accessibility toolbars, because the page brings its own.
  *
- * Success alone is not enough (standard 15.3.5): the token must have been
- * issued for the form's action and for the site's own hostname.
- *
- * @param mixed  $body   Decoded Siteverify response.
- * @param string $action The widget's data-action.
- * @param string $host   The site's hostname.
+ * @param string $slug Plugin folder name.
  * @return bool
  */
-function rsh_turnstile_response_ok( $body, string $action, string $host ): bool {
-	return is_array( $body )
-		&& true === ( $body['success'] ?? false )
-		&& ( $body['action'] ?? '' ) === $action
-		&& '' !== $host
-		&& strtolower( $host ) === strtolower( (string) ( $body['hostname'] ?? '' ) );
+function rsh_blocked_by_default( string $slug ): bool {
+	return 1 === preg_match( '/^elementor|accessib|a11y|nagish|userway|equalweb|acsb/i', $slug );
+}
+
+/**
+ * Does a path (or an address) lie inside one of the given folders?
+ *
+ * @param string   $path     Normalized path or scheme-less address.
+ * @param string[] $prefixes Folders, each with a trailing slash.
+ * @return bool
+ */
+function rsh_path_blocked( string $path, array $prefixes ): bool {
+	if ( '' === $path ) {
+		return false;
+	}
+
+	foreach ( $prefixes as $prefix ) {
+		if ( '' !== $prefix && str_starts_with( $path, $prefix ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**

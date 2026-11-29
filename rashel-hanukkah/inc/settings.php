@@ -31,7 +31,8 @@ function rsh_setting_defaults() {
 		'lead_to'        => '',
 		'lead_retention' => 24,
 		'webhook_url'    => '',
-		'turnstile_site' => '',
+		'landing_page'   => 0,
+		'privacy_page'   => 0,
 		'terms_page'     => 0,
 		'a11y_page'      => 0,
 		'captions_v01'   => '',
@@ -132,8 +133,7 @@ function rsh_page_url( $key ) {
  */
 function rsh_secret_constants() {
 	return array(
-		'turnstile_secret' => 'RSH_TURNSTILE_SECRET_KEY',
-		'webhook_secret'   => 'RSH_WEBHOOK_SECRET',
+		'webhook_secret' => 'RSH_WEBHOOK_SECRET',
 	);
 }
 
@@ -189,7 +189,7 @@ function rsh_secret( $name ) {
 /**
  * Is a secret saved, even one that can no longer be opened?
  *
- * A saved Turnstile secret that cannot be opened (the salts changed) keeps the
+ * A saved secret that cannot be opened (the salts changed) keeps the
  * form protected and refuses every submission, rather than letting it through.
  *
  * @param string $name Secret name.

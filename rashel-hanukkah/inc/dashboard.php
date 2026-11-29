@@ -102,6 +102,8 @@ function rsh_dashboard_page() {
 			<div class="notice notice-warning is-dismissible" role="alert"><p><?php esc_html_e( 'השינויים נשמרו, אבל ערך אחד או יותר לא היה תקין והושאר כפי שהיה. אפשר לבדוק את השדות ולשמור שוב.', 'rashel-hanukkah' ); ?></p></div>
 		<?php endif; ?>
 
+		<?php rsh_dashboard_page_status(); ?>
+
 		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'לשוניות הניהול', 'rashel-hanukkah' ); ?>">
 			<?php foreach ( rsh_dashboard_tabs() as $key => $label ) : ?>
 				<a class="nav-tab<?php echo $key === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( rsh_dashboard_url( $key ) ); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
@@ -132,6 +134,42 @@ function rsh_dashboard_page() {
 		<?php endif; ?>
 	</div>
 	<?php
+}
+
+/**
+ * Where the landing page stands: no page chosen, a draft, or live.
+ *
+ * @return void
+ */
+function rsh_dashboard_page_status() {
+	$page_id = rsh_landing_page_id();
+	$status  = $page_id ? get_post_status( $page_id ) : '';
+
+	if ( ! $page_id || 'trash' === $status ) {
+		printf( '<div class="notice notice-warning inline"><p>%s</p></div>', esc_html__( 'עדיין לא נבחר עמוד לדף הנחיתה. בוחרים עמוד בלשונית "הגדרות".', 'rashel-hanukkah' ) );
+
+		return;
+	}
+
+	if ( 'publish' === $status ) {
+		printf(
+			'<div class="notice notice-info inline"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html__( 'דף הנחיתה מפורסם:', 'rashel-hanukkah' ),
+			esc_url( (string) get_permalink( $page_id ) ),
+			esc_html( (string) get_permalink( $page_id ) )
+		);
+
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-warning inline"><p>%1$s <a href="%2$s">%3$s</a> · <a href="%4$s">%5$s</a></p></div>',
+		esc_html__( 'דף הנחיתה עדיין טיוטה, והגולשים לא רואים אותו.', 'rashel-hanukkah' ),
+		esc_url( (string) get_preview_post_link( $page_id ) ),
+		esc_html__( 'תצוגה מקדימה', 'rashel-hanukkah' ),
+		esc_url( (string) get_edit_post_link( $page_id ) ),
+		esc_html__( 'לפרסום העמוד', 'rashel-hanukkah' )
+	);
 }
 
 /**
@@ -282,13 +320,24 @@ function rsh_dashboard_settings() {
 		?>
 	</table>
 
-	<h2><?php esc_html_e( 'עמודי חובה', 'rashel-hanukkah' ); ?></h2>
+	<h2><?php esc_html_e( 'העמוד באתר', 'rashel-hanukkah' ); ?></h2>
 	<table class="form-table" role="presentation">
 		<?php
-		rsh_dashboard_row( 'rsh-terms_page', __( 'תנאי שימוש', 'rashel-hanukkah' ), $pages( 'terms_page' ), __( 'מקושר מהפוטר בכל עמוד.', 'rashel-hanukkah' ) );
-		rsh_dashboard_row( 'rsh-a11y_page', __( 'הצהרת נגישות', 'rashel-hanukkah' ), $pages( 'a11y_page' ), __( 'מקושרת מהפוטר ומסרגל הנגישות. עמוד מדיניות הפרטיות נבחר ב"הגדרות > פרטיות" של וורדפרס.', 'rashel-hanukkah' ) );
+		rsh_dashboard_row( 'rsh-landing_page', __( 'עמוד הנחיתה', 'rashel-hanukkah' ), $pages( 'landing_page' ), __( 'העמוד באתר שמציג את דף הנחיתה. התוכן של העמוד עצמו אינו מוצג; הכתובת והכותרת שלו כן. העמוד מופיע לגולשים רק כשהוא מפורסם.', 'rashel-hanukkah' ) );
 		?>
 	</table>
+
+	<h2><?php esc_html_e( 'עמודי המדיניות של האתר', 'rashel-hanukkah' ); ?></h2>
+	<p><?php esc_html_e( 'בוחרים כאן את העמודים שכבר קיימים באתר. הפוטר, הטופס, הודעת הפרטיות וסרגל הנגישות של דף הנחיתה מקשרים אליהם.', 'rashel-hanukkah' ); ?></p>
+	<table class="form-table" role="presentation">
+		<?php
+		rsh_dashboard_row( 'rsh-privacy_page', __( 'מדיניות פרטיות', 'rashel-hanukkah' ), $pages( 'privacy_page' ), __( 'כשלא נבחר עמוד, נעשה שימוש בעמוד שהוגדר ב"הגדרות > פרטיות" של וורדפרס.', 'rashel-hanukkah' ) );
+		rsh_dashboard_row( 'rsh-terms_page', __( 'תנאי שימוש', 'rashel-hanukkah' ), $pages( 'terms_page' ), __( 'מקושר מהפוטר של דף הנחיתה.', 'rashel-hanukkah' ) );
+		rsh_dashboard_row( 'rsh-a11y_page', __( 'הצהרת נגישות', 'rashel-hanukkah' ), $pages( 'a11y_page' ), __( 'מקושרת מהפוטר ומסרגל הנגישות.', 'rashel-hanukkah' ) );
+		?>
+	</table>
+
+	<?php rsh_dashboard_isolation(); ?>
 
 	<h2><?php esc_html_e( 'כתוביות לסרטוני ההמלצות', 'rashel-hanukkah' ); ?></h2>
 	<table class="form-table" role="presentation">
@@ -312,6 +361,61 @@ function rsh_dashboard_settings() {
 		?>
 	</table>
 	<?php
+}
+
+/**
+ * The list of active plugins, each with a box that keeps it out of the
+ * landing page.
+ *
+ * @return void
+ */
+function rsh_dashboard_isolation() {
+	$slugs   = rsh_active_plugin_slugs();
+	$blocked = rsh_blocked_plugins();
+	$names   = array();
+
+	foreach ( get_plugins() as $file => $plugin ) {
+		$names[ dirname( (string) $file ) ] = (string) $plugin['Name'];
+	}
+	?>
+	<h2><?php esc_html_e( 'בידוד מהאתר', 'rashel-hanukkah' ); ?></h2>
+	<p><?php esc_html_e( 'דף הנחיתה מוצג בעיצוב שלו, בלי התבנית של האתר. תוסף שמסומן כאן לא יטען את העיצוב, הסקריפטים והרכיבים שלו בדף הנחיתה; בשאר האתר הוא ממשיך לפעול כרגיל. מסמנים את בונה העמודים ותוספי נגישות אחרים, ומשאירים תוספים שצריכים לפעול גם כאן (סטטיסטיקה, פיקסלים, הודעת עוגיות).', 'rashel-hanukkah' ); ?></p>
+	<input type="hidden" name="rsh[blocked_plugins_sent]" value="1">
+	<?php if ( ! $slugs ) : ?>
+		<p><em><?php esc_html_e( 'אין באתר תוספים פעילים נוספים.', 'rashel-hanukkah' ); ?></em></p>
+	<?php else : ?>
+		<fieldset class="rsh-admin__plugins">
+			<legend class="screen-reader-text"><?php esc_html_e( 'תוספים שלא יפעלו בדף הנחיתה', 'rashel-hanukkah' ); ?></legend>
+			<?php foreach ( $slugs as $slug ) : ?>
+				<label>
+					<input type="checkbox" name="rsh[blocked_plugins][]" value="<?php echo esc_attr( $slug ); ?>"<?php checked( in_array( $slug, $blocked, true ) ); ?>>
+					<?php echo esc_html( $names[ $slug ] ?? $slug ); ?>
+				</label><br>
+			<?php endforeach; ?>
+		</fieldset>
+	<?php endif; ?>
+	<?php
+}
+
+/**
+ * Store the plugins kept out of the landing page. Only folder names of
+ * plugins that are active right now are accepted.
+ *
+ * @param array<string, mixed> $input Submitted values, unslashed.
+ * @return void
+ */
+function rsh_dashboard_save_isolation( array $input ) {
+	if ( empty( $input['blocked_plugins_sent'] ) ) {
+		return;
+	}
+
+	$chosen = isset( $input['blocked_plugins'] ) && is_array( $input['blocked_plugins'] ) ? array_filter( $input['blocked_plugins'], 'is_string' ) : array();
+	$after  = array_values( array_intersect( rsh_active_plugin_slugs(), $chosen ) );
+
+	if ( rsh_blocked_plugins() !== $after || ! is_array( get_option( 'rsh_blocked_plugins', null ) ) ) {
+		update_option( 'rsh_blocked_plugins', $after, false );
+		rsh_audit( 'settings', 0, 'blocked_plugins: ' . implode( ', ', $after ) );
+	}
 }
 
 /**
@@ -368,7 +472,7 @@ function rsh_dashboard_secret( $name ) {
 }
 
 /**
- * The "connections" tab: lead delivery, retention and Turnstile.
+ * The "connections" tab: lead delivery and retention.
  *
  * @return void
  */
@@ -430,19 +534,6 @@ function rsh_dashboard_connections() {
 		?>
 	</table>
 
-	<h2><?php esc_html_e( 'Cloudflare Turnstile', 'rashel-hanukkah' ); ?></h2>
-	<p><?php esc_html_e( 'הגנה מפני ספאם בטופס. פעילה רק כששני המפתחות מוגדרים. בלעדיהם הטופס מוגן בשדה מלכודת ובהגבלת קצב.', 'rashel-hanukkah' ); ?></p>
-	<table class="form-table" role="presentation">
-		<?php
-		if ( defined( 'RSH_TURNSTILE_SITE_KEY' ) && '' !== trim( (string) RSH_TURNSTILE_SITE_KEY ) ) {
-			rsh_dashboard_row( 'rsh-turnstile_site', __( 'Site key', 'rashel-hanukkah' ), '<p><strong>' . esc_html__( 'מוגדר בקובץ wp-config.php, ולכן נעול כאן.', 'rashel-hanukkah' ) . '</strong></p>' );
-		} else {
-			rsh_dashboard_row( 'rsh-turnstile_site', __( 'Site key', 'rashel-hanukkah' ), rsh_dashboard_input( 'turnstile_site', (string) rsh_setting( 'turnstile_site' ), array( 'dir' => 'ltr' ) ), __( 'המפתח הציבורי מלוח הבקרה של Cloudflare.', 'rashel-hanukkah' ) );
-		}
-
-		rsh_dashboard_row( 'rsh-turnstile_secret', __( 'Secret key', 'rashel-hanukkah' ), rsh_dashboard_secret( 'turnstile_secret' ), __( 'נשמר מוצפן, אינו מוצג שוב ואינו נשלח לדפדפן.', 'rashel-hanukkah' ) );
-		?>
-	</table>
 	<?php
 }
 
@@ -532,7 +623,7 @@ function rsh_validate_settings( array $input ) {
 		$values[ $flag ] = ! empty( $input[ $flag ] );
 	}
 
-	foreach ( array( 'terms_page', 'a11y_page' ) as $page ) {
+	foreach ( array( 'landing_page', 'privacy_page', 'terms_page', 'a11y_page' ) as $page ) {
 		$page_id         = absint( $text( $page ) );
 		$values[ $page ] = $page_id && 'page' === get_post_type( $page_id ) ? $page_id : 0;
 	}
@@ -588,16 +679,6 @@ function rsh_validate_connections( array $input ) {
 		$values['webhook_url'] = '' === $webhook ? '' : $clean;
 	} else {
 		$refused = true;
-	}
-
-	if ( array_key_exists( 'turnstile_site', $input ) ) {
-		$site = $text( 'turnstile_site' );
-
-		if ( '' === $site || 1 === preg_match( '/^[A-Za-z0-9_\-]{10,100}$/', $site ) ) {
-			$values['turnstile_site'] = $site;
-		} else {
-			$refused = true;
-		}
 	}
 
 	return array(
@@ -702,6 +783,8 @@ function rsh_dashboard_save() {
 
 		if ( 'connections' === $tab ) {
 			rsh_dashboard_save_secrets( $input );
+		} else {
+			rsh_dashboard_save_isolation( $input );
 		}
 	}
 

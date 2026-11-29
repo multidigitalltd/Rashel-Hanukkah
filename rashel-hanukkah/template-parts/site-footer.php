@@ -1,7 +1,7 @@
 <?php
 /**
  * Site footer: logo, phone, the mandatory legal links and the credit
- * (standard 15.4, 15.6). Pulled in by footer.php.
+ * (standard 15.4, 15.6). Pulled in by the landing document.
  *
  * @package Rashel_Hanukkah
  */

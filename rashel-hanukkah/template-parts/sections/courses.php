@@ -43,7 +43,7 @@ $rsh_all = rsh_courses();
 				<div class="rsh-grid">
 					<?php
 					foreach ( rsh_courses_in( $rsh_cat ) as $rsh_course ) {
-						get_template_part( 'template-parts/course-card', null, array( 'course' => $rsh_course ) );
+						rsh_part( 'course-card', array( 'course' => $rsh_course ) );
 					}
 					?>
 				</div>
@@ -54,7 +54,7 @@ $rsh_all = rsh_courses();
 	<?php
 	foreach ( $rsh_all as $rsh_course ) {
 		if ( rsh_parse_syllabus( $rsh_course['syllabus'] ) ) {
-			get_template_part( 'template-parts/course-syllabus', null, array( 'course' => $rsh_course ) );
+			rsh_part( 'course-syllabus', array( 'course' => $rsh_course ) );
 		}
 	}
 	?>

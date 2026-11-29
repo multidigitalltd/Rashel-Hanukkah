@@ -12,7 +12,7 @@
 'use strict';
 
 const path = require('path');
-const { BASE, work, chromium, check, axe, watch, acknowledgePrivacy, privacyVersion, mails, finish } = require('./lib');
+const { BASE, LANDING, work, chromium, check, axe, watch, acknowledgePrivacy, privacyVersion, mails, finish } = require('./lib');
 
 const PAY = 'https://secure.cardcom.solutions/e/';
 
@@ -75,7 +75,7 @@ function postLead(request, fields) {
 	await acknowledgePrivacy(context, version);
 	const page = await context.newPage();
 	const problems = watch(page);
-	const response = await page.goto(BASE + '/', { waitUntil: 'load' });
+	const response = await page.goto(LANDING, { waitUntil: 'load' });
 
 	check('front page answers 200', response.status() === 200, String(response.status()));
 	check('html is Hebrew and right-to-left', (await page.getAttribute('html', 'lang')) === 'he-IL' && (await page.getAttribute('html', 'dir')) === 'rtl');
@@ -239,7 +239,7 @@ function postLead(request, fields) {
 	console.log('\nPrivacy notice');
 	const first = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 	const visit = await first.newPage();
-	await visit.goto(BASE + '/', { waitUntil: 'load' });
+	await visit.goto(LANDING, { waitUntil: 'load' });
 	await visit.waitForSelector('[data-rsh-privacy]:not([hidden])');
 	check('shown on a first visit, as a non-modal dialog with a link to the policy', (await visit.getAttribute('[data-rsh-privacy]', 'role')) === 'dialog' && (await visit.locator('[data-rsh-privacy] a').count()) === 1);
 	check('the footer links the three mandatory pages', (await visit.locator('.rsh-footer__links a').count()) >= 3);
@@ -261,7 +261,7 @@ function postLead(request, fields) {
 	await acknowledgePrivacy(formContext, version);
 	const form = await formContext.newPage();
 	const formProblems = watch(form);
-	await form.goto(BASE + '/?utm_source=facebook&utm_medium=cpc&utm_campaign=hanukkah', { waitUntil: 'load' });
+	await form.goto(LANDING + '?utm_source=facebook&utm_medium=cpc&utm_campaign=hanukkah', { waitUntil: 'load' });
 	await form.locator('#consult-form').scrollIntoViewIfNeeded();
 
 	await form.click('.rsh-form__submit');
@@ -279,6 +279,14 @@ function postLead(request, fields) {
 	await form.click('.rsh-form__submit');
 	check('a malformed email is refused', (await form.getAttribute('#rsh-email', 'aria-invalid')) === 'true');
 
+	// Regression (3.0.0): a submission the server refuses must show its message and free the button, not throw.
+	await form.route('**/wp-json/rashel/v1/lead', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'rsh_error', message: 'משהו לא עבד.' }) }), { times: 1 });
+	await form.fill('#rsh-email', 'visitor@example.test');
+	await form.click('.rsh-form__submit');
+	await form.waitForFunction(() => (document.querySelector('[data-rsh-alert]').textContent || '').trim() !== '', null, { timeout: 5000 }).catch(() => {});
+	check('a submission the server refuses shows its message, frees the button and throws nothing', (await form.textContent('[data-rsh-alert]')).trim() !== '' && !(await form.isDisabled('.rsh-form__submit')) && !formProblems.some((problem) => /pageerror|console/.test(problem)), formProblems.join(' | '));
+	formProblems.length = 0;
+
 	const mailsBefore = mails().length;
 	await form.fill('#rsh-email', 'visitor@example.test');
 	await form.click('.rsh-form__submit');
@@ -293,7 +301,7 @@ function postLead(request, fields) {
 	console.log('\nLead form without JavaScript');
 	const plainForm = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
 	const post = await plainForm.newPage();
-	await post.goto(BASE + '/', { waitUntil: 'load' });
+	await post.goto(LANDING, { waitUntil: 'load' });
 	// Submitted from the keyboard: with scripts off, the test driver cannot wait for a button to settle.
 	await post.fill('#rsh-name', 'בלי סקריפט');
 	await post.fill('#rsh-phone', '12');
@@ -309,7 +317,7 @@ function postLead(request, fields) {
 	console.log('\nLead form: negative cases');
 	const request = formContext.request;
 	const nonce = (await (await request.get(BASE + '/wp-json/rashel/v1/nonce')).json()).nonce;
-	const good = { nonce: nonce, rsh_name: 'בדיקת API', rsh_phone: '054-7654321', rsh_email: '', rsh_website: '', rsh_source: BASE + '/', rsh_utm: '' };
+	const good = { nonce: nonce, rsh_name: 'בדיקת API', rsh_phone: '054-7654321', rsh_email: '', rsh_website: '', rsh_source: LANDING, rsh_utm: '' };
 
 	const noNonce = await postLead(request, Object.assign({}, good, { nonce: 'forged' }));
 	check('a forged nonce is refused with 400', noNonce.status() === 400 && (await noNonce.json()).code === 'rsh_nonce');
@@ -346,7 +354,7 @@ function postLead(request, fields) {
 	console.log('\nWithout JavaScript');
 	const plain = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
 	const noJs = await plain.newPage();
-	await noJs.goto(BASE + '/', { waitUntil: 'load' });
+	await noJs.goto(LANDING, { waitUntil: 'load' });
 	check('all three questions are visible', (await noJs.locator('[data-rsh-q]:visible').count()) === 3);
 	check('all eleven courses are listed, under their category headings', (await noJs.locator('.rsh-card:visible').count()) === 11 && (await noJs.locator('.rsh-panel__ttl:visible').count()) === 2);
 	check('the buttons that would do nothing are not shown: tabs, syllabus, carousel arrows, question dots', (await noJs.locator('.rsh-tabs:visible, .rsh-card__syl:visible, .rsh-reviews__nav:visible, .rsh-hook__nav:visible').count()) === 0);
@@ -361,7 +369,7 @@ function postLead(request, fields) {
 	const calm = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
 	await acknowledgePrivacy(calm, version);
 	const still = await calm.newPage();
-	await still.goto(BASE + '/', { waitUntil: 'load' });
+	await still.goto(LANDING, { waitUntil: 'load' });
 	check('nothing rotates, falls or moves', await still.evaluate(() => !document.documentElement.classList.contains('rsh-motion') && getComputedStyle(document.querySelector('.rsh-ticker__track')).animationName === 'none' && getComputedStyle(document.querySelector('.rsh-hook__nav')).display === 'none' && document.querySelectorAll('[data-rsh-confetti] span').length === 0 && document.querySelectorAll('canvas').length === 0));
 	check('all three questions are visible', (await still.locator('[data-rsh-q]:visible').count()) === 3);
 	check('revealed content is simply there', await still.evaluate(() => Array.from(document.querySelectorAll('[data-rsh-reveal]')).every((node) => getComputedStyle(node).opacity === '1')));
@@ -375,7 +383,7 @@ function postLead(request, fields) {
 		const sized = await browser.newContext({ viewport: { width: width, height: 800 } });
 		await acknowledgePrivacy(sized, version);
 		const view = await sized.newPage();
-		await view.goto(BASE + '/', { waitUntil: 'load' });
+		await view.goto(LANDING, { waitUntil: 'load' });
 		// Scroll through once so every reveal has run before the page is measured and audited.
 		const height = await view.evaluate(() => document.documentElement.scrollHeight);
 		for (let y = 0; y < height; y += 600) {
@@ -394,29 +402,33 @@ function postLead(request, fields) {
 	}
 
 	/* ---------------------------------------------------------------- */
-	console.log('\nInner pages, 404 and hardening');
+	console.log('\nInside the host site');
 	const inner = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	await acknowledgePrivacy(inner, version);
-	const other = await inner.newPage();
-	for (const slug of ['privacy-policy', 'terms', 'accessibility']) {
-		const answer = await other.goto(BASE + '/' + slug + '/', { waitUntil: 'load' });
-		const violations = await axe(other);
-		check('/' + slug + '/ answers 200 with one h1 and no axe violations', answer.status() === 200 && (await other.locator('h1').count()) === 1 && violations.length === 0, answer.status() + ' ' + JSON.stringify(violations));
-	}
-	check('inner pages do not load the landing page assets', (await other.locator('link[href*="landing"], script[src*="landing"], script[src*="forms"]').count()) === 0);
-
-	const lost = await other.goto(BASE + '/no-such-page/', { waitUntil: 'load' });
-	check('an unknown address answers a real 404 with a way home', lost.status() === 404 && (await other.locator('main a[href="' + BASE + '/"]').count()) === 1);
-
-	const headers = (await inner.request.get(BASE + '/')).headers();
-	check('security headers are sent', headers['x-content-type-options'] === 'nosniff' && headers['x-frame-options'] === 'SAMEORIGIN' && !!headers['referrer-policy'] && !!headers['permissions-policy'], JSON.stringify(headers));
-	check('the list of users is hidden from visitors', (await inner.request.get(BASE + '/wp-json/wp/v2/users')).status() === 404);
-	const author = await inner.request.get(BASE + '/?author=1', { maxRedirects: 0 });
-	check('"?author=1" redirects home without naming the user', author.status() === 301 && author.headers().location === BASE + '/', author.status() + ' ' + author.headers().location);
-	const archive = await inner.request.get(BASE + '/author/e2e-admin/', { maxRedirects: 0 });
-	check('an author archive redirects home', archive.status() === 301 && archive.headers().location === BASE + '/', archive.status() + ' ' + archive.headers().location);
-	const html = await (await inner.request.get(BASE + '/')).text();
+	const html = await (await inner.request.get(LANDING)).text();
+	check('the landing page carries nothing of the host theme: no stylesheet, script, inline style, footer widget or body class', !/themes\/host-theme\/[a-z]|host-theme-inline|host-theme-footer-widget|host-theme-body/.test(html));
+	check('nor the Customizer\'s additional CSS, block styles or global styles', !/wp-custom-css|wp-block-library|global-styles|classic-theme-styles/.test(html));
+	check('nor the page builder and the other accessibility toolbar', !/plugins\/elementor|fake-elementor|plugins\/pojo-accessibility|fake-a11y/.test(html));
+	check('a plugin that was not ticked keeps working on the page (analytics)', /plugins\/site-analytics\/script\.js/.test(html) && /fake-analytics-widget/.test(html));
 	check('the page carries no generator tag and no jQuery', !/name="generator"/.test(html) && !/jquery/i.test(html));
+	const guest = await inner.newPage();
+	await guest.goto(LANDING, { waitUntil: 'load' });
+	const face = await guest.evaluate(() => ({ font: getComputedStyle(document.body).fontFamily, back: getComputedStyle(document.body).backgroundColor, outline: getComputedStyle(document.body).outlineStyle, host: document.documentElement.hasAttribute('data-host-theme-script'), builder: document.documentElement.hasAttribute('data-fake-elementor-script'), toolbars: document.querySelectorAll('[data-rsh-a11y-root], #fake-a11y-widget').length }));
+	check('in the browser the page keeps its own font and background, and runs none of their scripts', /Afek/.test(face.font) && face.back !== 'rgb(0, 255, 0)' && face.outline === 'none' && !face.host && !face.builder, JSON.stringify(face));
+	check('there is exactly one accessibility toolbar: the page\'s own', face.toolbars === 1);
+	const footerLinks = await guest.locator('.rsh-footer a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+	check('the footer links to the site\'s existing policy pages', ['privacy-policy', 'terms', 'accessibility'].every((slug) => footerLinks.includes(BASE + '/' + slug + '/')), footerLinks.join(' '));
+	const headers = (await inner.request.get(LANDING)).headers();
+	check('security headers are sent with the landing page', headers['x-content-type-options'] === 'nosniff' && headers['x-frame-options'] === 'SAMEORIGIN' && !!headers['referrer-policy'] && !!headers['permissions-policy'], JSON.stringify(headers));
+
+	for (const slug of ['about', 'privacy-policy']) {
+		const answer = await inner.request.get(BASE + '/' + slug + '/');
+		const body = await answer.text();
+		check('/' + slug + '/ is still the host site\'s own page, with nothing of the plugin in it', answer.status() === 200 && /host-theme-header/.test(body) && /themes\/host-theme\/style\.css/.test(body) && /plugins\/elementor\/style\.css/.test(body) && !/rashel-hanukkah\/assets|rsh-|rshA11y/.test(body), String(answer.status()));
+	}
+	const home = await (await inner.request.get(BASE + '/')).text();
+	check('the site\'s front page is untouched as well', /host-theme-header/.test(home) && !/rashel-hanukkah\/assets|rsh-/.test(home));
+	check('the plugin sends its headers with its own page only', !(await inner.request.get(BASE + '/about/')).headers()['permissions-policy']);
 	await inner.close();
 
 	await finish(browser);

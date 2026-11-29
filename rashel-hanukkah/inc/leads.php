@@ -9,7 +9,7 @@
  * Security model:
  * - Nonce on every submission, refreshed over REST so a full-page cache cannot
  *   serve a stale one.
- * - Honeypot field for the cheap bots, Turnstile when configured, per-address
+ * - Honeypot field for the cheap bots and a per-address
  *   rate limit for the rest.
  * - Every field validated against its own rule on the way in, escaped on the
  *   way out.
@@ -221,7 +221,6 @@ function rsh_lead_rate_bump() {
 function rsh_lead_messages() {
 	return array(
 		'rsh_nonce'    => __( 'פג תוקף הטופס. אפשר לרענן את העמוד ולנסות שוב.', 'rashel-hanukkah' ),
-		'rsh_captcha'  => __( 'לא הצלחנו לאמת שהפנייה נשלחה מדפדפן. אפשר לנסות שוב או להתקשר אלינו.', 'rashel-hanukkah' ),
 		'rsh_rate'     => __( 'נשלחו כבר כמה פניות מהמכשיר הזה. אפשר לנסות שוב מאוחר יותר או להתקשר אלינו.', 'rashel-hanukkah' ),
 		'rsh_required' => __( 'צריך שם וטלפון כדי שנוכל לחזור אלייך.', 'rashel-hanukkah' ),
 		'rsh_phone'    => __( 'מספר הטלפון לא נראה תקין. אפשר לבדוק אותו שוב?', 'rashel-hanukkah' ),
@@ -261,10 +260,6 @@ function rsh_process_lead( array $input ) {
 
 	if ( rsh_lead_rate_exceeded() ) {
 		return rsh_lead_error( 'rsh_rate', 429 );
-	}
-
-	if ( rsh_turnstile_enabled() && ! rsh_turnstile_verify( sanitize_text_field( $field( 'cf-turnstile-response' ) ) ) ) {
-		return rsh_lead_error( 'rsh_captcha', 400 );
 	}
 
 	$name  = mb_substr( trim( sanitize_text_field( $field( 'rsh_name' ) ) ), 0, 80 );

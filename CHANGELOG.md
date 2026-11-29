@@ -2,6 +2,28 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.0.0: 2026-11-29
+
+The project is now a plugin: the landing page is one page inside the client's existing WordPress site instead of a theme that takes the whole site.
+
+### Changed
+
+- Delivered as the plugin `rashel-hanukkah` (main file `rashel-hanukkah.php`). The theme files are gone.
+- The landing page is an ordinary page of the site, chosen in the dashboard. Activation creates it as a draft at `/hanukkah/`; nothing is visible to visitors until it is published.
+- The page renders as a whole document of its own (its logo, footer, privacy notice and accessibility toolbar), without the site's theme, without Elementor and without any plugin ticked under "isolation from the site" in the dashboard. Accessibility plugins are ticked by default so the page shows one toolbar.
+- Everything the plugin does on the front end happens on the landing page only: styles, scripts, security headers, meta tags.
+- The legal links point to the site's existing pages, chosen in the dashboard (privacy, terms, accessibility). The plugin creates no pages of its own.
+
+### Removed
+
+- Cloudflare Turnstile, by the owner's decision (exception 4). The form keeps its honeypot, per-address rate limit and nonce.
+- Site-wide behaviour that belongs to the host site: disabling XML-RPC, hiding the users endpoint, redirecting author archives, trimming image sizes, the `rsh-card` image size, the footer menu location.
+- Templates for inner pages and 404, and their styles.
+
+### Upgrading from the theme
+
+Install the plugin on the target site and activate it. Settings, copy, courses and leads live in the database under the same names, so a site that ran the theme keeps them; switch that site to another theme before activating the plugin.
+
 ## 2.1.1: 2026-11-26
 
 ### Changed

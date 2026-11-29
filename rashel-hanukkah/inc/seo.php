@@ -24,20 +24,12 @@ function rsh_seo_plugin_active() {
 }
 
 /**
- * The description of the current page.
+ * The description of the landing page.
  *
  * @return string
  */
 function rsh_seo_description() {
-	if ( rsh_is_landing() ) {
-		return wp_strip_all_tags( rsh_text( 'lead' ) . ' ' . rsh_text( 'sub' ) );
-	}
-
-	if ( is_singular() ) {
-		return wp_trim_words( wp_strip_all_tags( (string) get_the_excerpt() ), 30, '…' );
-	}
-
-	return (string) get_bloginfo( 'description' );
+	return wp_strip_all_tags( rsh_text( 'lead' ) . ' ' . rsh_text( 'sub' ) );
 }
 
 /**
@@ -46,13 +38,13 @@ function rsh_seo_description() {
  * @return void
  */
 function rsh_seo_head() {
-	if ( rsh_seo_plugin_active() ) {
+	if ( ! rsh_is_landing() || rsh_seo_plugin_active() ) {
 		return;
 	}
 
 	$title       = wp_get_document_title();
 	$description = rsh_seo_description();
-	$url         = is_singular() ? (string) get_permalink() : home_url( '/' );
+	$url         = (string) get_permalink();
 	$image       = rsh_slot_url( 'og' );
 
 	if ( '' !== $description ) {
@@ -70,10 +62,6 @@ function rsh_seo_head() {
 	printf( '<meta property="og:image:height" content="630">' . "\n" );
 	printf( '<meta name="twitter:card" content="summary_large_image">' . "\n" );
 
-	if ( ! rsh_is_landing() ) {
-		return;
-	}
-
 	$data = array(
 		'@context'  => 'https://schema.org',
 		'@type'     => 'EducationalOrganization',
@@ -88,12 +76,12 @@ function rsh_seo_head() {
 add_action( 'wp_head', 'rsh_seo_head', 5 );
 
 /**
- * A favicon from the theme when the site has no site icon of its own.
+ * A favicon on the landing page when the site has no site icon of its own.
  *
  * @return void
  */
 function rsh_favicon() {
-	if ( ! has_site_icon() ) {
+	if ( rsh_is_landing() && ! has_site_icon() ) {
 		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( rsh_asset( 'assets/img/favicon.svg' ) ) );
 	}
 }
