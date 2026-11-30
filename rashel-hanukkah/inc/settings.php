@@ -33,6 +33,7 @@ function rsh_setting_defaults() {
 		'lead_to'        => '',
 		'lead_retention' => 24,
 		'webhook_url'    => '',
+		'webhook_format' => 'form',
 		'landing_page'   => 0,
 		'privacy_page'   => 0,
 		'terms_page'     => 0,

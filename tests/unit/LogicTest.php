@@ -316,6 +316,38 @@ final class LogicTest extends TestCase {
 	/**
 	 * The campaign source keeps letters, digits and separators only.
 	 */
+	public function test_webhook_payload(): void {
+		$fields = array(
+			'id'    => 7,
+			'name'  => 'דנה כהן',
+			'phone' => '054-1234567',
+			'utm'   => 'facebook / cpc / חנוכה & more',
+		);
+
+		$form = rsh_webhook_payload( $fields, 'form' );
+		$this->assertSame( 'application/x-www-form-urlencoded; charset=utf-8', $form['type'] );
+		parse_str( $form['body'], $parsed );
+		$this->assertSame(
+			array(
+				'id'    => '7',
+				'name'  => 'דנה כהן',
+				'phone' => '054-1234567',
+				'utm'   => 'facebook / cpc / חנוכה & more',
+			),
+			$parsed
+		);
+		$this->assertStringNotContainsString( '{', $form['body'] );
+
+		$json = rsh_webhook_payload( $fields, 'json' );
+		$this->assertSame( 'application/json; charset=utf-8', $json['type'] );
+		$this->assertSame( $fields, json_decode( $json['body'], true ) );
+
+		$this->assertSame( $form, rsh_webhook_payload( $fields, 'anything else' ) );
+	}
+
+	/**
+	 * A stored campaign source splits back into its three parts.
+	 */
 	public function test_split_utm(): void {
 		$this->assertSame(
 			array(

@@ -545,7 +545,19 @@ function rsh_dashboard_connections() {
 					'dir'   => 'ltr',
 				)
 			),
-			__( 'לא חובה. כתובת https שאליה נשלח כל ליד כ-JSON, עם ניסיונות חוזרים במקרה של כשל. השדות: name, phone, email, source, utm, utm_source, utm_medium, utm_campaign, received.', 'rashel-hanukkah' )
+			__( 'לא חובה. כתובת https שאליה נשלח כל ליד, עם ניסיונות חוזרים במקרה של כשל. השדות: name, phone, email, source, utm, utm_source, utm_medium, utm_campaign, received.', 'rashel-hanukkah' )
+		);
+		rsh_dashboard_row(
+			'rsh-webhook_format',
+			__( 'פורמט השליחה ל-Webhook', 'rashel-hanukkah' ),
+			sprintf(
+				'<select id="rsh-webhook_format" name="rsh[webhook_format]" aria-describedby="rsh-webhook_format-help"><option value="form"%1$s>%2$s</option><option value="json"%3$s>%4$s</option></select>',
+				selected( rsh_lead_webhook_format(), 'form', false ),
+				esc_html__( 'שדות טופס (מומלץ)', 'rashel-hanukkah' ),
+				selected( rsh_lead_webhook_format(), 'json', false ),
+				esc_html__( 'JSON', 'rashel-hanukkah' )
+			),
+			__( 'רוב מערכות ה-CRM קוראות שדות טופס רגילים. אם הליד מגיע למערכת ריק, זו בדרך כלל הסיבה: המערכת לא קוראת JSON. בוחרים JSON רק אם המערכת המקבלת דורשת אותו.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row( 'rsh-webhook_secret', __( 'מפתח חתימה ל-Webhook', 'rashel-hanukkah' ), rsh_dashboard_secret( 'webhook_secret' ), __( 'לא חובה למלא: כששומרים כתובת בלי מפתח, נוצר מפתח אוטומטית. כל שליחה נחתמת ב-HMAC-SHA256 בכותרת X-Rashel-Signature. מערכת שאינה בודקת חתימה (למשל Webhook של מערכת CRM) מתעלמת מהכותרת; למערכת שכן בודקת מזינים כאן את המפתח שסוכם איתה.', 'rashel-hanukkah' ) );
 		?>
@@ -666,6 +678,8 @@ function rsh_validate_connections( array $input ) {
 	} else {
 		$refused = true;
 	}
+
+	$values['webhook_format'] = 'json' === $text( 'webhook_format' ) ? 'json' : 'form';
 
 	return array(
 		'values'  => $values,

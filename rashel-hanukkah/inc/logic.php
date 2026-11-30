@@ -305,6 +305,31 @@ function rsh_clean_utm( string $value ): string {
 }
 
 /**
+ * A lead as the body of a webhook request: form fields, the way an HTML form
+ * posts them and the way most CRM hooks read them, or JSON.
+ *
+ * @param array<string, string|int> $fields Field name => value.
+ * @param string                    $format "form" or "json".
+ * @return array{body:string, type:string} The body and its Content-Type.
+ */
+function rsh_webhook_payload( array $fields, string $format ): array {
+	if ( 'json' === $format ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- This file has no WordPress calls: it is unit-tested without WordPress.
+		$json = json_encode( $fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+
+		return array(
+			'body' => (string) $json,
+			'type' => 'application/json; charset=utf-8',
+		);
+	}
+
+	return array(
+		'body' => http_build_query( $fields, '', '&', PHP_QUERY_RFC1738 ),
+		'type' => 'application/x-www-form-urlencoded; charset=utf-8',
+	);
+}
+
+/**
  * The three parts of a stored campaign source ("source / medium / campaign",
  * where a missing part is an empty slot).
  *

@@ -97,6 +97,7 @@ async function frontHtml(browser) {
 	check('a webhook address saved without a signing key gets one generated, so every lead is signed', (await page.locator('.rsh-admin .notice-warning.inline').count()) === 0 && (await page.inputValue('#rsh-webhook_url')) === 'https://crm.example.test/hook' && /מפתח שמור/.test(await page.content()) && /webhook_secret: generated/.test(await (await context.request.get(AUDIT)).text()));
 	await page.fill('#rsh-webhook_secret', 'e2e-webhook-signing-key');
 	await save(page);
+	check('leads go out as form fields unless JSON is chosen, and the choice is kept', (await page.inputValue('#rsh-webhook_format')) === 'form' && await (async () => { await page.selectOption('#rsh-webhook_format', 'json'); await save(page); const kept = (await page.inputValue('#rsh-webhook_format')) === 'json'; await page.selectOption('#rsh-webhook_format', 'form'); await save(page); return kept && (await page.inputValue('#rsh-webhook_format')) === 'form'; })());
 	check('and a key agreed with the receiver can replace it', /webhook_secret: updated/.test(await (await context.request.get(AUDIT)).text()));
 	await page.fill('#rsh-webhook_url', '');
 	await page.check('input[name="rsh[webhook_secret_clear]"]');

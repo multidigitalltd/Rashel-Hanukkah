@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.4.1: 2026-11-30
+
+### Fixed
+
+- Leads reached the client's CRM hook empty. The webhook sent JSON, which that hook does not read. Leads are now sent as ordinary form fields by default, the way an HTML form posts them; JSON remains a choice in the dashboard for a receiver that asks for it.
+
 ## 3.4.0: 2026-11-30
 
 ### Added

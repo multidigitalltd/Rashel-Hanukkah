@@ -638,32 +638,38 @@ function rsh_lead_webhook_ready() {
 }
 
 /**
- * The JSON body sent to the external CRM. The campaign source goes both as
- * the one line the lead stores and as three separate fields, which is what a
- * CRM usually maps.
+ * The fields of a lead sent to the external CRM. The campaign source goes
+ * both as the one line the lead stores and as three separate fields, which is
+ * what a CRM usually maps.
  *
  * @param int $lead_id Lead.
- * @return string
+ * @return array<string, string|int>
  */
-function rsh_lead_webhook_body( $lead_id ) {
+function rsh_lead_webhook_fields( $lead_id ) {
 	$meta = static fn( $key ) => (string) get_post_meta( $lead_id, 'rsh_' . $key, true );
 	$utm  = rsh_split_utm( $meta( 'utm' ) );
 
-	return (string) wp_json_encode(
-		array(
-			'id'           => (int) $lead_id,
-			'name'         => $meta( 'name' ),
-			'phone'        => $meta( 'phone' ),
-			'email'        => $meta( 'email' ),
-			'source'       => $meta( 'source' ),
-			'utm'          => $meta( 'utm' ),
-			'utm_source'   => $utm['source'],
-			'utm_medium'   => $utm['medium'],
-			'utm_campaign' => $utm['campaign'],
-			'received'     => (string) get_post_time( 'c', true, $lead_id ),
-		),
-		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+	return array(
+		'id'           => (int) $lead_id,
+		'name'         => $meta( 'name' ),
+		'phone'        => $meta( 'phone' ),
+		'email'        => $meta( 'email' ),
+		'source'       => $meta( 'source' ),
+		'utm'          => $meta( 'utm' ),
+		'utm_source'   => $utm['source'],
+		'utm_medium'   => $utm['medium'],
+		'utm_campaign' => $utm['campaign'],
+		'received'     => (string) get_post_time( 'c', true, $lead_id ),
 	);
+}
+
+/**
+ * How the lead is sent: as form fields (the default) or as JSON.
+ *
+ * @return string "form" or "json".
+ */
+function rsh_lead_webhook_format() {
+	return 'json' === rsh_setting( 'webhook_format' ) ? 'json' : 'form';
 }
 
 /**
@@ -689,9 +695,10 @@ function rsh_lead_webhook( $lead_id ) {
 		return false;
 	}
 
-	$body    = rsh_lead_webhook_body( $lead_id );
+	$payload = rsh_webhook_payload( rsh_lead_webhook_fields( $lead_id ), rsh_lead_webhook_format() );
+	$body    = $payload['body'];
 	$headers = array(
-		'Content-Type'       => 'application/json; charset=utf-8',
+		'Content-Type'       => $payload['type'],
 		'X-Rashel-Signature' => rsh_sign_payload( $body, time(), $secret ),
 	);
 
