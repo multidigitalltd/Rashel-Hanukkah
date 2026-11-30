@@ -305,6 +305,23 @@ function rsh_clean_utm( string $value ): string {
 }
 
 /**
+ * The three parts of a stored campaign source ("source / medium / campaign",
+ * where a missing part is an empty slot).
+ *
+ * @param string $utm Stored line.
+ * @return array{source:string, medium:string, campaign:string}
+ */
+function rsh_split_utm( string $utm ): array {
+	$parts = array_map( 'trim', explode( ' / ', $utm, 3 ) ) + array( '', '', '' );
+
+	return array(
+		'source'   => $parts[0],
+		'medium'   => $parts[1],
+		'campaign' => $parts[2],
+	);
+}
+
+/**
  * Is a plugin kept out of the landing page until the administrator decides
  * otherwise? The page builder and its add-ons, and the add-ons of the Astra
  * theme, whose markup and styles the page does not use; and accessibility

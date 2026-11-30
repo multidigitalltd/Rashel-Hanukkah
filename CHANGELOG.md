@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/); the theme version lives in `rashel-hanukkah/style.css` and `RSH_VERSION` and the two are bumped together.
 
+## 3.4.0: 2026-11-30
+
+### Added
+
+- A fixed campaign name for payment links: when buyer-source tracking is on and the visitor's link named no campaign, payment links send the name set in the dashboard as `utm_campaign`. A campaign from the ad's link wins.
+- The lead webhook sends `utm_source`, `utm_medium` and `utm_campaign` as separate fields beside the one-line `utm`, which is what a CRM maps.
+
+### Changed
+
+- A webhook address no longer needs a signing key typed in: saving an address without one generates a key. Every delivery is still signed; a receiver that does not check signatures ignores the header.
+
 ## 3.3.2: 2026-11-29
 
 ### Changed

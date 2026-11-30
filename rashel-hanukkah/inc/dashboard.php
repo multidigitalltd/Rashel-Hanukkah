@@ -307,6 +307,19 @@ function rsh_dashboard_settings() {
 			__( 'כל כפתור תשלום מצרף לקישור את utm_source, utm_medium, utm_campaign, utm_content ו-utm_term מהקישור הפרסומי שדרכו הגולשת הגיעה. בלי קישור פרסומי, utm_source הוא האתר המפנה או direct. כדי שקארדקום יעביר אותם לדף ההצלחה ול-Webhook צריך לסמן אצלם "העברת פרמטרים נוספים" בהגדרות הסליקה.', 'rashel-hanukkah' )
 		);
 		rsh_dashboard_row(
+			'rsh-pay_campaign',
+			__( 'שם קמפיין קבוע', 'rashel-hanukkah' ),
+			rsh_dashboard_input(
+				'pay_campaign',
+				(string) rsh_setting( 'pay_campaign' ),
+				array(
+					'class'     => 'regular-text',
+					'maxlength' => '60',
+				)
+			),
+			__( 'לא חובה. כשהמעקב פעיל והגולשת הגיעה בלי קמפיין בקישור, כפתורי התשלום שולחים את השם הזה ב-utm_campaign (למשל hanukkah). קמפיין שמגיע מהקישור הפרסומי גובר עליו. אותיות, ספרות, רווח, נקודה, מקף וקו תחתון.', 'rashel-hanukkah' )
+		);
+		rsh_dashboard_row(
 			'rsh-phone',
 			__( 'טלפון', 'rashel-hanukkah' ),
 			rsh_dashboard_input( 'phone', rsh_phone(), array( 'dir' => 'ltr' ) ),
@@ -532,9 +545,9 @@ function rsh_dashboard_connections() {
 					'dir'   => 'ltr',
 				)
 			),
-			__( 'לא חובה. כתובת https שאליה נשלח כל ליד כ-JSON, עם ניסיונות חוזרים במקרה של כשל. נדרש גם מפתח חתימה.', 'rashel-hanukkah' )
+			__( 'לא חובה. כתובת https שאליה נשלח כל ליד כ-JSON, עם ניסיונות חוזרים במקרה של כשל. השדות: name, phone, email, source, utm, utm_source, utm_medium, utm_campaign, received.', 'rashel-hanukkah' )
 		);
-		rsh_dashboard_row( 'rsh-webhook_secret', __( 'מפתח חתימה ל-Webhook', 'rashel-hanukkah' ), rsh_dashboard_secret( 'webhook_secret' ), __( 'חובה כשהוגדרה כתובת. כל שליחה נחתמת ב-HMAC-SHA256 בכותרת X-Rashel-Signature, כדי שהצד המקבל יוכל לאמת אותה. בלי מפתח תקין לידים לא נשלחים החוצה.', 'rashel-hanukkah' ) );
+		rsh_dashboard_row( 'rsh-webhook_secret', __( 'מפתח חתימה ל-Webhook', 'rashel-hanukkah' ), rsh_dashboard_secret( 'webhook_secret' ), __( 'לא חובה למלא: כששומרים כתובת בלי מפתח, נוצר מפתח אוטומטית. כל שליחה נחתמת ב-HMAC-SHA256 בכותרת X-Rashel-Signature. מערכת שאינה בודקת חתימה (למשל Webhook של מערכת CRM) מתעלמת מהכותרת; למערכת שכן בודקת מזינים כאן את המפתח שסוכם איתה.', 'rashel-hanukkah' ) );
 		?>
 	</table>
 
@@ -581,6 +594,13 @@ function rsh_validate_settings( array $input ) {
 	$coupon = strtoupper( $text( 'coupon' ) );
 	if ( '' === $coupon || 1 === preg_match( '/^[A-Z0-9-]{2,20}$/', $coupon ) ) {
 		$values['coupon'] = $coupon;
+	} else {
+		$refused = true;
+	}
+
+	$campaign = $text( 'pay_campaign' );
+	if ( '' === $campaign || 1 === preg_match( '/^[\p{L}\p{N} _.\-]{1,60}$/u', $campaign ) ) {
+		$values['pay_campaign'] = $campaign;
 	} else {
 		$refused = true;
 	}
@@ -751,6 +771,7 @@ function rsh_dashboard_save() {
 
 		if ( 'connections' === $tab ) {
 			rsh_dashboard_save_secrets( $input );
+			rsh_dashboard_ensure_webhook_key();
 		} else {
 			rsh_dashboard_save_isolation( $input );
 		}
@@ -760,6 +781,24 @@ function rsh_dashboard_save() {
 	exit;
 }
 add_action( 'admin_post_rsh_save', 'rsh_dashboard_save' );
+
+/**
+ * A webhook address always has a signing key: when the office entered an
+ * address and no key, one is generated. A receiver that does not check
+ * signatures (most form-to-CRM hooks) simply ignores the header; one that
+ * does can be given a key of its own choosing in the same field.
+ *
+ * @return void
+ */
+function rsh_dashboard_ensure_webhook_key() {
+	if ( '' === rsh_lead_webhook_url() || rsh_secret_locked( 'webhook_secret' ) || '' !== rsh_secret( 'webhook_secret' ) ) {
+		return;
+	}
+
+	if ( rsh_store_secret( 'webhook_secret', bin2hex( random_bytes( 32 ) ) ) ) {
+		rsh_audit( 'secret', 0, 'webhook_secret: generated' );
+	}
+}
 
 /**
  * Store or clear the secrets sent with the "connections" tab. An empty field

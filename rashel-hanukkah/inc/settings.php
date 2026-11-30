@@ -26,6 +26,7 @@ function rsh_setting_defaults() {
 		'discount'       => 50,
 		'coupon'         => 'H50',
 		'pay_utm'        => false,
+		'pay_campaign'   => '',
 		'sticky_bar'     => true,
 		'a11y_toolbar'   => true,
 		'credit'         => true,

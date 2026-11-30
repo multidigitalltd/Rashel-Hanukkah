@@ -316,6 +316,44 @@ final class LogicTest extends TestCase {
 	/**
 	 * The campaign source keeps letters, digits and separators only.
 	 */
+	public function test_split_utm(): void {
+		$this->assertSame(
+			array(
+				'source'   => 'facebook',
+				'medium'   => 'cpc',
+				'campaign' => 'hanukkah-2026',
+			),
+			rsh_split_utm( 'facebook / cpc / hanukkah-2026' )
+		);
+		$this->assertSame(
+			array(
+				'source'   => 'instagram',
+				'medium'   => '',
+				'campaign' => '',
+			),
+			rsh_split_utm( 'instagram /  / ' )
+		);
+		$this->assertSame(
+			array(
+				'source'   => '',
+				'medium'   => '',
+				'campaign' => 'חנוכה / מבצע',
+			),
+			rsh_split_utm( ' /  / חנוכה / מבצע' )
+		);
+		$this->assertSame(
+			array(
+				'source'   => '',
+				'medium'   => '',
+				'campaign' => '',
+			),
+			rsh_split_utm( '' )
+		);
+	}
+
+	/**
+	 * A campaign source is kept as plain words: no markup, no control characters.
+	 */
 	public function test_clean_utm(): void {
 		$this->assertSame( 'facebook / cpc / hanukkah-2026', rsh_clean_utm( 'facebook / cpc / hanukkah-2026' ) );
 		$this->assertSame( 'scriptalert1/script', rsh_clean_utm( '<script>alert(1)</script>' ) );

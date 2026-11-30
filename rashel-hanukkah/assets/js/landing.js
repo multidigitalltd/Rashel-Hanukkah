@@ -12,9 +12,9 @@
  * accessibility toolbar asked for reduced motion, and the toolbar's "stop
  * animations" removes it on the spot.
  *
- * Expects window.rshLanding = { deadline, payUtm }: the deadline in Unix
- * milliseconds, and whether payment links carry the visitor's utm_*
- * parameters.
+ * Expects window.rshLanding = { deadline, payUtm, payCampaign }: the deadline
+ * in Unix milliseconds, whether payment links carry the visitor's utm_*
+ * parameters, and the campaign name to send when her link named none.
  */
 (function () {
 	'use strict';
@@ -371,7 +371,8 @@
 	// the parameters Cardcom's page accepts: utm_source, utm_medium,
 	// utm_campaign, utm_content and utm_term, taken from the ad's link and kept
 	// for the session. Without an ad link, utm_source is the site that sent
-	// her, or "direct".
+	// her, or "direct". When her link named no campaign, the campaign name set
+	// in the dashboard (if any) is sent as utm_campaign.
 	(function paySource() {
 		if (!config.payUtm) {
 			return;
@@ -419,6 +420,10 @@
 			}
 		} catch (e) {
 			utm = Object.keys(utm).length ? utm : { source: 'direct' };
+		}
+
+		if (!utm.campaign && clean(config.payCampaign)) {
+			utm.campaign = clean(config.payCampaign);
 		}
 
 		each('a[data-rsh-pay]', function (link) {
