@@ -1,0 +1,7 @@
+/*
+Theme Name: E2E Host Theme
+Description: Stands in for the client's existing theme in the end-to-end tests. Its rules are loud on purpose: any of them reaching the landing page is a failed isolation.
+Version: 1.0.0
+*/
+body { font-family: "Courier New", monospace !important; background: #00ff00 !important; }
+h2 { text-transform: uppercase !important; }
