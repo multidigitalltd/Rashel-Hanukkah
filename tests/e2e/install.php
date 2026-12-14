@@ -99,7 +99,7 @@ require $rsh_wp . '/wp-load.php';
 // Activation from the command line: the hook does not fire on its own.
 rsh_activate();
 
-$rsh_settings = (array) get_option( 'rsh_settings', array() );
+$rsh_settings               = (array) get_option( 'rsh_settings', array() );
 $rsh_settings['terms_page'] = (int) get_page_by_path( 'terms' )->ID;
 $rsh_settings['a11y_page']  = (int) get_page_by_path( 'accessibility' )->ID;
 update_option( 'rsh_settings', $rsh_settings );
