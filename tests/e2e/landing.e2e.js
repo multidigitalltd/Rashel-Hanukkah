@@ -132,7 +132,10 @@ function postLead(request, fields) {
 	await page.waitForTimeout(2100);
 	const after = await digits();
 	check('countdown shows four two-digit values', before.length === 4 && before.every((value) => /^\d{2,}$/.test(value)), before.join(':'));
-	check('countdown ticks', before.join(':') !== after.join(':'), before.join(':') + ' -> ' + after.join(':'));
+	// The default deadline is a real date. Until it passes the countdown ticks; after it, it holds at zero.
+	// (A ticking countdown with a future deadline is checked in admin.e2e.js whatever today's date is.)
+	const over = await page.evaluate(() => Date.now() >= window.rshLanding.deadline);
+	check(over ? 'the campaign has ended: the countdown holds at zero' : 'countdown ticks', over ? after.every((value) => value === '00') : before.join(':') !== after.join(':'), before.join(':') + ' -> ' + after.join(':'));
 	check('the countdown appears in three places', (await page.locator('[data-rsh-countdown]').count()) === 3);
 	const deadline = await page.evaluate(() => window.rshLanding.deadline);
 	check('deadline is 13.12.2026 23:59:59 in Israel', deadline === Date.UTC(2026, 11, 13, 21, 59, 59), new Date(deadline).toISOString());

@@ -236,6 +236,41 @@ async function frontHtml(browser) {
 	check('the list of pages marks which page is the landing page', (await page.locator('#post-' + landingId + ' .post-state', { hasText: 'דף הנחיתה של חנוכה' }).count()) === 1);
 
 	/* ---------------------------------------------------------------- */
+	console.log('\nThe countdown, before and after the deadline');
+	// Regression (2026-12-14): these checks must not depend on today's date, and the page must stay whole once the deadline has passed.
+	await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+	const liveDeadline = await page.inputValue('#rsh-deadline');
+	const setDeadline = async (value) => {
+		await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
+		await page.evaluate((next) => { document.getElementById('rsh-deadline').value = next; }, value);
+		await save(page);
+	};
+	const countdown = async () => {
+		const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+		await acknowledgePrivacy(fresh, await privacyVersion(browser));
+		const tab = await fresh.newPage();
+		const tabProblems = watch(tab);
+		await tab.goto(LANDING, { waitUntil: 'load' });
+		const read = () => tab.evaluate(() => Array.from(document.querySelectorAll('[data-rsh-unit]')).map((node) => node.textContent));
+		await tab.waitForTimeout(600);
+		const first = await read();
+		await tab.waitForTimeout(2100);
+		const second = await read();
+		const pay = await tab.locator('a[data-rsh-pay]').count();
+		await fresh.close();
+		return { first, second, pay, problems: tabProblems };
+	};
+	const soon = new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 19);
+	await setDeadline(soon);
+	const running = await countdown();
+	check('with a deadline three weeks ahead the countdown ticks', running.first.join() !== running.second.join() && running.first.some((value) => value !== '00'), running.first.join(':') + ' -> ' + running.second.join(':'));
+	await setDeadline('2020-01-01T00:00:01');
+	const ended = await countdown();
+	check('a deadline in the past shows zeros everywhere, never a negative number, and nothing breaks', ended.second.length >= 8 && ended.second.every((value) => value === '00') && ended.problems.length === 0 && ended.pay >= 11, ended.second.join(':') + ' ' + ended.problems.join(' | '));
+	await setDeadline(liveDeadline);
+	check('and the live deadline is restored', (await page.inputValue('#rsh-deadline')) === liveDeadline);
+
+	/* ---------------------------------------------------------------- */
 	console.log('\nWhere the buyer came from');
 	const payHrefs = async (address, referer) => {
 		const fresh = await browser.newContext();
